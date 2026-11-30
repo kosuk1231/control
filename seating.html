@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>참석자 배치 · 체크인</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root, [data-theme="dark"]{
+  --bg:#0b0d14; --card:rgba(255,255,255,.055); --card-strong:rgba(255,255,255,.09);
+  --card-border:rgba(255,255,255,.11); --text:#f2f3f7; --text-2:#9aa0b0; --text-3:#5d6373;
+  --accent:#8b7cf6; --accent-2:#5ec8d8; --ok:#4ade80; --warn:#fbbf24; --danger:#f87171; --blue:#60a5fa;
+  --input:rgba(255,255,255,.07);
+  --mesh:
+    radial-gradient(560px 420px at 12% 8%, rgba(124,92,246,.30), transparent 62%),
+    radial-gradient(620px 480px at 88% 14%, rgba(38,166,196,.22), transparent 60%),
+    radial-gradient(700px 560px at 78% 92%, rgba(216,74,140,.16), transparent 62%),
+    radial-gradient(520px 420px at 8% 88%, rgba(52,120,240,.16), transparent 60%);
+  --shadow:0 10px 40px rgba(0,0,0,.4);
+}
+[data-theme="light"]{
+  --bg:#f4f5fa; --card:rgba(255,255,255,.62); --card-strong:rgba(255,255,255,.88);
+  --card-border:rgba(120,120,160,.16); --text:#1c2030; --text-2:#5a6072; --text-3:#9aa0b2;
+  --accent:#6c5ce7; --accent-2:#0d9bb5; --ok:#16a34a; --warn:#d97706; --danger:#dc2626; --blue:#2563eb;
+  --input:rgba(255,255,255,.85);
+  --mesh:
+    radial-gradient(560px 420px at 12% 8%, rgba(150,120,255,.26), transparent 62%),
+    radial-gradient(620px 480px at 88% 14%, rgba(80,200,225,.24), transparent 60%),
+    radial-gradient(700px 560px at 78% 92%, rgba(255,140,190,.20), transparent 62%),
+    radial-gradient(520px 420px at 8% 88%, rgba(110,160,255,.20), transparent 60%);
+  --shadow:0 10px 34px rgba(90,90,140,.14);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;width:100%}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);overflow:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-events:none;z-index:0}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--text-3);border-radius:4px}
+.app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+.app-header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--card);backdrop-filter:blur(20px);border-bottom:1px solid var(--card-border);min-height:56px;flex-shrink:0;gap:10px}
+.hbtn{background:var(--card-strong);border:1px solid var(--card-border);color:var(--text-2);font-size:13px;padding:7px 13px;border-radius:11px;cursor:pointer;font-family:inherit;text-decoration:none;transition:.2s;white-space:nowrap}
+.hbtn:hover{color:var(--accent);border-color:var(--accent)}
+.title-area{text-align:center;min-width:0}
+.title-area h2{font-size:16px;font-weight:700;background:linear-gradient(100deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.title-area .subtitle{font-size:11px;color:var(--text-3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr-right{display:flex;align-items:center;gap:8px}
+.status-badge{font-size:11px;color:var(--text-3);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.status-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pulse 2s infinite}
+.status-badge .dot.off{background:var(--danger);animation:none}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.stats-bar{padding:8px 18px;flex-shrink:0;border-bottom:1px solid var(--card-border);font-size:12.5px;color:var(--text-2);display:flex;gap:16px;flex-wrap:wrap;align-items:center;background:var(--card)}
+.stats-bar b{font-weight:700}
+.toolbar{display:flex;align-items:center;gap:9px;padding:9px 18px;flex-shrink:0;flex-wrap:wrap;background:var(--card);border-bottom:1px solid var(--card-border)}
+.toolbar label{font-size:12px;color:var(--text-3)}
+.toolbar input[type=number]{width:58px;padding:6px 8px;background:var(--input);border:1px solid var(--card-border);border-radius:10px;color:var(--text);font-family:inherit;font-size:13px;outline:none}
+.tbtn{padding:8px 13px;font-size:12px;font-weight:700;background:var(--card-strong);color:var(--text-2);border:1px solid var(--card-border);border-radius:11px;cursor:pointer;font-family:inherit;transition:.2s}
+.tbtn:hover{border-color:var(--accent);color:var(--accent)}
+.legend{font-size:11px;color:var(--text-3)}
+.body{flex:1;display:flex;overflow:hidden}
+.left{width:310px;min-width:240px;display:flex;flex-direction:column;border-right:1px solid var(--card-border);background:var(--card)}
+.left-header{padding:12px 16px;font-size:13px;font-weight:700;color:var(--accent);border-bottom:1px solid var(--card-border);display:flex;justify-content:space-between;align-items:center}
+.search-box{padding:10px 13px;flex-shrink:0}
+.search-box input{width:100%;padding:9px 12px;background:var(--input);border:1px solid var(--card-border);border-radius:12px;color:var(--text);font-size:14px;font-family:inherit;outline:none}
+.search-box input:focus{border-color:var(--accent)}
+.unassigned-list{flex:1;overflow-y:auto;padding:4px 12px 12px}
+.ua-item{padding:11px 14px;border-radius:13px;cursor:pointer;margin-bottom:6px;border:1.5px solid transparent;background:var(--card-strong);transition:.18s}
+.ua-item.selected{border-color:var(--accent)}
+.ua-name{font-size:15px;font-weight:700}
+.ua-meta{font-size:11px;color:var(--text-2);margin-top:2px}
+.ua-checked{font-size:10px;color:var(--ok);font-weight:700}
+.ua-empty{text-align:center;color:var(--text-3);padding:28px 16px;font-size:13px;line-height:1.6}
+.right{flex:1;display:flex;flex-direction:column}
+.right-hint{padding:8px 20px;font-size:12px;color:var(--accent-2);flex-shrink:0;text-align:center;min-height:31px}
+.map{flex:1;overflow-y:auto;padding:14px 22px 28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(114px,1fr));gap:13px;align-content:start}
+.tcard{aspect-ratio:1;border-radius:50%;background:var(--card);backdrop-filter:blur(10px);border:3px solid var(--card-border);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:.18s;position:relative;padding:8px}
+.tcard:hover{transform:scale(1.04)}
+.t-no{font-size:19px;font-weight:900}
+.t-cap{font-size:12px;color:var(--text-2);margin-top:2px}
+.t-chk{font-size:11px;font-weight:700;margin-top:1px}
+.tcard.empty .t-no{color:var(--text-3)}
+.tcard.assigned{border-color:var(--accent)}
+.tcard.assigned .t-chk{color:var(--accent)}
+.tcard.partial{border-color:var(--warn)}
+.tcard.partial .t-chk{color:var(--warn)}
+.tcard.full{border-color:var(--ok)}
+.tcard.full .t-chk{color:var(--ok)}
+.tcard.over{border-color:var(--danger)}
+.tcard.target{border-color:var(--accent)!important;background:var(--card-strong)!important}
+.t-full-tag{position:absolute;top:8px;right:10px;font-size:9px;color:var(--danger);font-weight:700}
+.map-empty{grid-column:1/-1;text-align:center;color:var(--text-3);padding:46px 20px;line-height:1.7}
+.map-empty .me-icon{font-size:38px;margin-bottom:12px}
+.overlay{display:none;position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px}
+.overlay.show{display:flex}
+.modal{background:var(--card-strong);backdrop-filter:blur(28px);border:1px solid var(--card-border);border-radius:20px;width:100%;max-width:440px;max-height:82vh;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.modal-head{padding:19px 22px 13px;border-bottom:1px solid var(--card-border);display:flex;align-items:center;justify-content:space-between}
+.modal-head h3{font-size:18px;font-weight:900;background:linear-gradient(100deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.m-sub{font-size:12px;color:var(--text-2);margin-top:3px}
+.m-close{background:none;border:none;color:var(--text-3);font-size:19px;cursor:pointer}
+.modal-body{flex:1;overflow-y:auto;padding:12px 16px}
+.m-member{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:13px;background:var(--card);margin-bottom:7px}
+.mm-left{flex:1;min-width:0}
+.mm-name{font-size:15px;font-weight:700}
+.mm-meta{font-size:11px;color:var(--text-2);margin-top:1px}
+.mm-btn{padding:6px 11px;font-size:12px;font-weight:700;border-radius:18px;border:1px solid;cursor:pointer;font-family:inherit;background:none;white-space:nowrap}
+.mm-btn.on{background:rgba(74,222,128,.12);color:var(--ok);border-color:rgba(74,222,128,.4)}
+.mm-btn.off{color:var(--text-3);border-color:var(--card-border)}
+.mm-print{background:none;border:none;color:var(--accent-2);font-size:15px;cursor:pointer;padding:4px}
+.mm-remove{background:none;border:none;color:var(--danger);font-size:12px;cursor:pointer;padding:4px;font-family:inherit}
+.m-empty{text-align:center;color:var(--text-3);padding:22px;font-size:13px;line-height:1.6}
+.modal-foot{padding:11px 16px 15px;border-top:1px solid var(--card-border);font-size:11.5px;color:var(--text-3);text-align:center}
+.guide-banner{margin:10px 18px 0;padding:12px 15px;border-radius:14px;background:var(--card-strong);border:1px solid var(--card-border);font-size:12px;color:var(--text-2);line-height:1.6;display:flex;gap:11px;align-items:flex-start;flex-shrink:0}
+.guide-banner .gb-x{margin-left:auto;background:none;border:none;color:var(--text-3);cursor:pointer;font-size:14px;flex-shrink:0}
+.guide-banner b{color:var(--text)}
+.toast-container{position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{padding:12px 20px;background:var(--card-strong);backdrop-filter:blur(20px);border:1px solid var(--card-border);border-radius:14px;color:var(--text);font-size:14px;box-shadow:var(--shadow);animation:tin .3s ease;max-width:320px}
+.toast.error{border-color:var(--danger)}
+@keyframes tin{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+.loading-state{display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-3);gap:10px}
+.spinner{width:24px;height:24px;border:2px solid var(--card-strong);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:600px){.left{width:190px;min-width:155px}.map{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}}
+/* 명찰 인쇄 */
+#badgePrint{display:none}
+.badge-inner{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;color:#000;text-align:center;padding:3mm;box-sizing:border-box}
+.bp-event{font-size:9pt;color:#555;margin-bottom:1mm}
+.bp-name{font-size:30pt;font-weight:900;line-height:1.1;letter-spacing:1px}
+.bp-org{font-size:12pt;color:#222;margin-top:1.5mm;line-height:1.25}
+.bp-seat{position:absolute;right:3mm;bottom:2mm;font-size:8pt;font-weight:700;color:#333}
+@media print{ body > *{display:none !important;} #badgePrint{display:block !important;position:fixed;inset:0;width:100%;height:100%;background:#fff} }
+/* 명찰 여러 장 연속 인쇄 (단체 체크인) — 한 장당 한 페이지 */
+#badgeBatch{display:none}
+.bb-page{overflow:hidden;page-break-after:always;break-after:page;page-break-inside:avoid}
+.bb-page:last-child{page-break-after:auto;break-after:auto}
+@media print{
+  html.batch, html.batch body{height:auto !important;overflow:visible !important;background:#fff !important}
+  html.batch #badgePrint{display:none !important}
+  html.batch #badgeBatch{display:block !important;position:static;background:#fff}
+}
+</style>
+</head>
+<body>
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="app">
+  <div class="app-header">
+    <a class="hbtn" href="#" onclick="goHomePage();return false">🏠 홈</a>
+    <div class="title-area"><h2>참석자 접수 · 배치</h2><div class="subtitle" id="evName"></div></div>
+    <div class="hdr-right"><button class="hbtn" id="themeBtn" onclick="toggleTheme()">🌙</button><div class="status-badge"><span class="dot" id="connDot"></span>실시간</div></div>
+  </div>
+  <div class="stats-bar" id="statsBar"></div>
+  <div class="guide-banner" id="guideBanner">
+    <span>💡</span>
+    <span><b>접수 방법</b> — <b>[🔍 검색·체크인]</b>에서 이름·기관명·연락처 뒷자리로 찾아 체크인하면 좌석 자동배정 + 명찰 인쇄가 한 번에 처리됩니다. 한 명만 검색되면 <b>Enter</b>로 바로 체크인, 기관명으로 찾으면 단체 체크인도 가능해요. 자리를 직접 정하려면 좌측에서 참석자를 선택하고 테이블을 누르세요.</span>
+    <button class="gb-x" onclick="hideGuide()">✕</button>
+  </div>
+  <div class="toolbar">
+    <label>테이블 정원</label><input type="number" id="capInput" value="10" min="1" max="30" onchange="setCapacity()">
+    <button class="tbtn" style="background:linear-gradient(100deg,var(--accent),var(--accent-2));color:#fff;border-color:transparent" onclick="openSearchCk()">🔍 검색·체크인 (단체)</button>
+    <button class="tbtn" onclick="addTable()">＋ 테이블 추가</button>
+    <button class="tbtn" style="color:var(--danger);border-color:rgba(248,113,113,.35)" onclick="openAddAtt()">＋ 참석자 현장 추가</button>
+    <span class="legend">색: 회색 빈 / 보라 배정 / 노랑 일부 체크인 / 초록 전원 체크인</span>
+  </div>
+  <div class="body">
+    <div class="left">
+      <div class="left-header"><span>미배정 참석자</span><span id="unassignedCount" style="color:var(--text-3);font-weight:400">0명</span></div>
+      <div class="search-box"><input type="text" id="searchInput" placeholder="이름 또는 뒷자리 검색..." oninput="renderUnassigned()"></div>
+      <div class="unassigned-list" id="unassignedList"><div class="loading-state"><div class="spinner"></div></div></div>
+    </div>
+    <div class="right">
+      <div class="right-hint" id="rightHint"></div>
+      <div class="map" id="map"><div class="loading-state"><div class="spinner"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="tableModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div><h3 id="mtTitle"></h3><div class="m-sub" id="mtSub"></div></div>
+      <button class="m-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="mtBody"></div>
+    <div class="modal-foot">자리 이동·맞바꾸기는 [좌석 사전배정] 화면에서 · 🖨는 명찰 재인쇄</div>
+  </div>
+</div>
+
+<div class="overlay" id="addAttOverlay">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-head"><div><h3>＋ 참석자 현장 추가</h3><div class="m-sub">등록 즉시 좌석 자동배정 + 체크인 + 명찰 인쇄</div></div><button class="m-close" onclick="closeAddAtt()">✕</button></div>
+    <div class="modal-body" style="padding:16px 20px">
+      <div style="margin-bottom:11px"><label style="display:block;font-size:12px;color:var(--text-2);margin-bottom:5px">이름 *</label><input id="aa_name" style="width:100%;padding:11px 13px;background:var(--input);border:1px solid var(--card-border);border-radius:12px;color:var(--text);font-size:14px;font-family:inherit;outline:none" placeholder="성명"></div>
+      <div style="margin-bottom:11px"><label style="display:block;font-size:12px;color:var(--text-2);margin-bottom:5px">소속</label><input id="aa_org" style="width:100%;padding:11px 13px;background:var(--input);border:1px solid var(--card-border);border-radius:12px;color:var(--text);font-size:14px;font-family:inherit;outline:none" placeholder="기관/단체"></div>
+      <div style="margin-bottom:6px"><label style="display:block;font-size:12px;color:var(--text-2);margin-bottom:5px">연락처</label><input id="aa_phone" style="width:100%;padding:11px 13px;background:var(--input);border:1px solid var(--card-border);border-radius:12px;color:var(--text);font-size:14px;font-family:inherit;outline:none" placeholder="010-0000-0000 (선택)"></div>
+      <div style="display:flex;gap:9px;justify-content:flex-end;margin-top:16px">
+        <button class="tbtn" onclick="closeAddAtt()">취소</button>
+        <button class="tbtn" style="background:linear-gradient(100deg,var(--accent),var(--accent-2));color:#fff;border-color:transparent" onclick="submitAddAtt(false)">등록만</button>
+        <button class="tbtn" style="background:linear-gradient(100deg,var(--accent),var(--accent-2));color:#fff;border-color:transparent" onclick="submitAddAtt(true)">등록＋접수</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 검색·체크인 모달 (개인/단체) -->
+<div class="overlay" id="searchCkModal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-head">
+      <div><h3>🔍 검색 체크인</h3><div class="m-sub">이름·기관명·뒷자리로 검색 — 기관명 검색 후 전원 체크인 가능</div></div>
+      <button class="m-close" onclick="closeSearchCk()">✕</button>
+    </div>
+    <div style="padding:12px 16px 0;flex-shrink:0">
+      <input type="text" id="sckInput" placeholder="이름 / 기관명 / 뒷 4자리" oninput="sckSearch()" onkeydown="sckKey(event)" style="width:100%;padding:11px 14px;background:var(--input);border:1px solid var(--card-border);border-radius:12px;color:var(--text);font-size:15px;font-family:inherit;outline:none">
+      <div id="sckBulkBar" style="display:none;margin-top:10px">
+        <button class="tbtn" id="sckBulkBtn" style="width:100%;background:rgba(74,222,128,.12);color:var(--ok);border-color:rgba(74,222,128,.35)" onclick="sckBulk()"></button>
+      </div>
+    </div>
+    <div class="modal-body" id="sckBody"><div class="m-empty">검색어를 입력하세요</div></div>
+    <div class="modal-foot">체크인 시 좌석이 없는 분은 자동 배정됩니다 · 한 명만 검색되면 Enter로 체크인 · 🖨는 명찰 인쇄</div>
+  </div>
+</div>
+
+<div id="badgePrint"><div class="badge-inner">
+  <div class="bp-event" id="bpEvent"></div>
+  <div class="bp-name" id="bpName"></div>
+  <div class="bp-org" id="bpOrg"></div>
+  <div class="bp-seat" id="bpSeat"></div>
+</div></div>
+
+<div id="badgeBatch"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL      = 'https://rhscvjaxnilehzteegjg.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJoc2N2amF4bmlsZWh6dGVlZ2pnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU1MTkzNTIsImV4cCI6MjEwMTA5NTM1Mn0.wppVBcrhnwqxW_4YVjSOp3aULbOul_un22ufguFpoFc';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const BADGE_W_MM = 62, BADGE_H_MM = 40;
+  const AUTO_PRINT = true; /* 수동 체크인 시 명찰 자동 인쇄 */
+</script>
+<script>
+var EV=null, attendees=[], selectedId=null, capacity=10, customTables=[], rtChannel=null, reloadTimer=null, openTableNo=null;
+
+function applyTheme(t){document.documentElement.setAttribute('data-theme',t);document.getElementById('themeBtn').textContent=t==='dark'?'🌙':'☀️';try{localStorage.setItem('theme',t);}catch(e){}}
+function toggleTheme(){applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');}
+(function(){var t='dark';try{t=localStorage.getItem('theme')||'dark';}catch(e){}applyTheme(t);})();
+function goHomePage(){location.href='index.html';}
+function hideGuide(){document.getElementById('guideBanner').style.display='none';try{localStorage.setItem('guide:seating','1');}catch(e){}}
+(function(){try{if(localStorage.getItem('guide:seating')==='1')document.getElementById('guideBanner').style.display='none';}catch(e){}})();
+
+function nowISO(){return new Date().toISOString();}
+function digitsTail(p){var d=String(p||'').replace(/[^0-9]/g,'');return d.length>=4?'···'+d.slice(-4):'';}
+
+/* 행사 확인 */
+async function resolveEvent(){
+  var code=new URLSearchParams(location.search).get('event');
+  if(!code){try{var s=localStorage.getItem('currentEvent');if(s)code=JSON.parse(s).code;}catch(e){}}
+  if(!code){showToast('행사가 지정되지 않았습니다',true);setTimeout(goHomePage,1400);return false;}
+  try{var c=localStorage.getItem('cache:event:'+code);if(c){EV=JSON.parse(c);paintEv();}}catch(e){}
+  try{
+    var r=await sb.from('events').select('*').eq('code',code).single();
+    if(r.error||!r.data)throw(r.error||new Error('없음'));
+    EV=r.data;try{localStorage.setItem('cache:event:'+code,JSON.stringify(EV));}catch(e){}
+    paintEv();return true;
+  }catch(e){
+    if(EV){paintEv();return true;}
+    showToast('행사를 찾을 수 없습니다: '+code,true);setTimeout(goHomePage,1600);return false;
+  }
+}
+function paintEv(){document.getElementById('evName').textContent='🎪 '+EV.name;}
+
+/* 데이터 + 캐시 */
+var seatTables=[], tableGuests=[];
+function guestsOf(t){return tableGuests.filter(function(g){return tablePart(g.assigned_seat)===String(t);});}
+function cacheKey(){return 'cache:'+EV.code+':attendees';}
+async function loadData(){
+  try{
+    var res=await Promise.all([
+      sb.from('attendees').select('*').eq('event_id',EV.id).order('seq',{ascending:true}),
+      sb.from('seats').select('row_label,seat_no').eq('event_id',EV.id),
+      sb.from('events').select('*').eq('id',EV.id).single(),
+      sb.from('guests').select('id,name,org,title,assigned_seat').eq('event_id',EV.id)
+    ]);
+    /* 내빈 지정석: 같은 테이블을 함께 쓰므로 인원·만석 계산에 포함 (읽기 전용) */
+    tableGuests=(!res[3].error&&res[3].data)?res[3].data.filter(function(g){return String(g.assigned_seat||'').trim();}):[];
+    if(res[0].error)throw res[0].error;
+    if(res[1].error)throw res[1].error;
+    attendees=res[0].data||[];
+    var set={};
+    (res[1].data||[]).forEach(function(s){var t=String(s.row_label||'').trim()||tablePart(s.seat_no);if(t)set[t]=1;});
+    seatTables=Object.keys(set);
+    if(!res[2].error&&res[2].data){EV=res[2].data;try{localStorage.setItem('cache:event:'+EV.code,JSON.stringify(EV));}catch(e){}}
+    applyLayout();syncCapacity();
+    try{localStorage.setItem(cacheKey(),JSON.stringify(attendees));localStorage.setItem(cacheKey()+':tables',JSON.stringify(seatTables));}catch(e){}
+    document.getElementById('connDot').classList.remove('off');
+    renderAll();
+  }catch(e){
+    document.getElementById('connDot').classList.add('off');
+    showToast('로드 실패: '+(e.message||e),true);
+  }
+}
+function applyLayout(){
+  var m=document.getElementById('map');
+  var c=(EV&&EV.layout_cols)||0;
+  m.style.gridTemplateColumns=c>0?('repeat('+c+',minmax(0,1fr))'):'';
+}
+/* 테이블 정원은 행사 설정(events.table_capacity)을 따름 — 조감도와 같은 값 */
+function syncCapacity(){
+  var v=parseInt(EV&&EV.table_capacity);
+  if(isNaN(v)||v<1)return;
+  capacity=v;
+  var inp=document.getElementById('capInput');
+  if(inp&&document.activeElement!==inp)inp.value=v;
+}
+function loadCacheFirst(){syncCapacity();applyLayout();try{var c=localStorage.getItem(cacheKey());if(c)attendees=JSON.parse(c);var t=localStorage.getItem(cacheKey()+':tables');if(t)seatTables=JSON.parse(t);if(c||t)renderAll();}catch(e){}}
+function scheduleReload(){clearTimeout(reloadTimer);reloadTimer=setTimeout(loadData,200);}
+
+/* Broadcast */
+function startRT(){
+  rtChannel=sb.channel('event:'+EV.id)
+    .on('broadcast',{event:'change'},function(){scheduleReload();})
+    .subscribe(function(s){document.getElementById('connDot').classList.toggle('off',s!=='SUBSCRIBED');if(s==='SUBSCRIBED')scheduleReload();});
+}
+function announce(){if(rtChannel)rtChannel.send({type:'broadcast',event:'change',payload:{t:Date.now()}});}
+
+/* 명찰 인쇄 */
+function setBadgePage(){var st=document.getElementById('badgePageStyle');if(!st){st=document.createElement('style');st.id='badgePageStyle';document.head.appendChild(st);}st.textContent='@page{size:'+BADGE_W_MM+'mm '+BADGE_H_MM+'mm;margin:0}';}
+function printBadge(a){
+  if(!a)return;
+  setBadgePage();
+  document.getElementById('bpEvent').textContent=(EV&&(EV.badge_top||EV.name))||'';
+  document.getElementById('bpName').textContent=a.name||'';
+  document.getElementById('bpOrg').textContent=a.org||'';
+  document.getElementById('bpSeat').textContent=a.table_no||'';
+  window.print();
+}
+/* 여러 장 연속 인쇄 — 한 번의 인쇄 작업으로 한 장당 한 페이지 */
+function printBadges(list){
+  list=(list||[]).filter(Boolean);
+  if(!list.length)return;
+  if(list.length===1){printBadge(list[0]);return;}
+  setBadgePage();
+  var top=(EV&&(EV.badge_top||EV.name))||'';
+  document.getElementById('badgeBatch').innerHTML=list.map(function(a){
+    return '<div class="bb-page" style="width:'+BADGE_W_MM+'mm;height:'+BADGE_H_MM+'mm"><div class="badge-inner">'
+      +'<div class="bp-event">'+esc(top)+'</div><div class="bp-name">'+esc(a.name)+'</div>'
+      +'<div class="bp-org">'+esc(a.org)+'</div><div class="bp-seat">'+esc(a.table_no)+'</div></div></div>';
+  }).join('');
+  var root=document.documentElement;
+  root.classList.add('batch');
+  var clear=function(){root.classList.remove('batch');window.removeEventListener('afterprint',clear);};
+  window.addEventListener('afterprint',clear);
+  window.print();
+}
+function printById(id){var a=attendees.find(function(x){return x.id===id;});if(a)printBadge(a);}
+
+/* 테이블 집합 — table_no는 "테이블-좌석" 형식 (예: 1-5). 테이블 단위로 묶음 */
+function tablePart(v){var s=String(v||'').trim();if(!s)return'';var i=s.lastIndexOf('-');return i>0?s.slice(0,i):s;}
+function seatPart(v){var s=String(v||'').trim();var i=s.lastIndexOf('-');return i>0?s.slice(i+1):'';}
+function tableNos(){
+  var set={};
+  attendees.forEach(function(a){var t=tablePart(a.table_no);if(t)set[t]=1;});
+  seatTables.forEach(function(t){set[t]=1;});
+  tableGuests.forEach(function(g){var t=tablePart(g.assigned_seat);if(t)set[t]=1;});
+  customTables.forEach(function(t){set[t]=1;});
+  var arr=Object.keys(set);
+  arr.sort(function(a,b){var na=Number(a),nb=Number(b);if(!isNaN(na)&&!isNaN(nb))return na-nb;return String(a).localeCompare(b,'ko');});
+  return arr;
+}
+function membersOf(t){return attendees.filter(function(a){return tablePart(a.table_no)===String(t);});}
+function nextSeatNo(t){
+  var used={};
+  membersOf(t).forEach(function(m){var s=parseInt(seatPart(m.table_no));if(!isNaN(s))used[s]=1;});
+  guestsOf(t).forEach(function(g){var s=parseInt(seatPart(g.assigned_seat));if(!isNaN(s))used[s]=1;});
+  var n=1;while(used[n])n++;return n;
+}
+
+/* 렌더 */
+function renderStats(){
+  var total=attendees.length;
+  var assigned=attendees.filter(function(a){return String(a.table_no||'').trim();}).length;
+  var checked=attendees.filter(function(a){return a.checked_in;}).length;
+  document.getElementById('statsBar').innerHTML=
+    '전체 <b style="color:var(--accent)">'+total+'</b>'
+    +'<span>체크인 <b style="color:var(--ok)">'+checked+'</b></span>'
+    +'<span>미체크인 <b style="color:var(--warn)">'+(total-checked)+'</b></span>'
+    +'<span>배정 <b style="color:var(--blue)">'+assigned+'</b></span>'
+    +'<span>미배정 <b style="color:var(--danger)">'+(total-assigned)+'</b></span>';
+}
+function renderAll(){renderStats();renderUnassigned();renderMap();if(openTableNo!==null)renderModalBody(openTableNo);}
+function renderUnassigned(){
+  var q=(document.getElementById('searchInput').value||'').trim().toLowerCase();
+  var digits=q.replace(/[^0-9]/g,'');
+  var name=q.replace(/[0-9\s-]/g,'');
+  var list=attendees.filter(function(a){return !String(a.table_no||'').trim();});
+  if(name)list=list.filter(function(a){return (a.name||'').toLowerCase().indexOf(name)>=0||(a.org||'').toLowerCase().indexOf(name)>=0;});
+  if(digits)list=list.filter(function(a){return String(a.phone||'').replace(/[^0-9]/g,'').indexOf(digits)>=0;});
+  document.getElementById('unassignedCount').textContent=list.length+'명';
+  var box=document.getElementById('unassignedList');
+  if(!list.length){box.innerHTML='<div class="ua-empty">'+(q?'검색 결과 없음':(attendees.length?'미배정 참석자가 없습니다 👍':'참석자 명단이 비어 있습니다.<br>[관리]에서 참석자 명단을 올려주세요.'))+'</div>';return;}
+  box.innerHTML=list.map(function(a){
+    var sel=selectedId===a.id?'selected':'';
+    var chk=a.checked_in?'<span class="ua-checked"> ✓체크인</span>':'';
+    var meta=[a.org,digitsTail(a.phone)].filter(Boolean).join(' · ');
+    var quick=a.checked_in?'':'<button class="mm-btn off" style="flex-shrink:0" onclick="event.stopPropagation();quickCheckin('+a.id+')">접수</button>';
+    return '<div class="ua-item '+sel+'" onclick="selectAtt('+a.id+')" style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><div class="ua-name">'+esc(a.name)+chk+'</div><div class="ua-meta">'+esc(meta)+'</div></div>'+quick+'</div>';
+  }).join('');
+}
+/* 준비된 테이블이 모두 차서 새 테이블 번호가 만들어진 경우 운영자에게 알림 */
+function noteOverflow(d){if(d&&d.overflow)showToast('⚠ 준비된 테이블이 모두 찼습니다 — '+d.table_no+' 좌석은 새 테이블입니다. 자리를 확인하세요.',true);}
+/* 원클릭 접수: 좌석 자동배정 + 체크인 + 명찰 인쇄 */
+async function quickCheckin(id){
+  try{
+    var r=await sb.rpc('checkin_assign',{p_id:id,p_capacity:capacity});
+    if(r.error)throw r.error;
+    if(r.data&&r.data.success===false){showToast(r.data.message,true);return;}
+    showToast(r.data.message||'접수 완료');noteOverflow(r.data);
+    if(AUTO_PRINT&&r.data)printBadge({name:r.data.name,org:(attendees.find(function(x){return x.id===id;})||{}).org,table_no:r.data.table_no});
+    announce();loadData();
+  }catch(e){showToast('접수 실패: '+(e.message||e),true);}
+}
+function selectAtt(id){
+  selectedId=selectedId===id?null:id;
+  var a=attendees.find(function(x){return x.id===id;});
+  document.getElementById('rightHint').textContent=selectedId&&a?'▶ '+a.name+' 님 → 배정할 테이블을 누르세요':'';
+  renderAll();
+}
+function renderMap(){
+  var nos=tableNos();
+  var map=document.getElementById('map');
+  if(!nos.length){map.innerHTML='<div class="map-empty"><div class="me-icon">🪑</div>아직 테이블이 없습니다.<br>좌측에서 참석자를 선택해 배정하거나,<br>상단 "＋ 테이블 추가"로 빈 테이블을 만드세요.</div>';return;}
+  var selA=selectedId?attendees.find(function(x){return x.id===selectedId;}):null;
+  tableIdx=[];
+  map.innerHTML=nos.map(function(t){
+    var mem=membersOf(t),chk=mem.filter(function(m){return m.checked_in;}).length;
+    var gN=guestsOf(t).length,tot=mem.length+gN;
+    var cls='empty';
+    if(mem.length){if(chk===0)cls='assigned';else if(chk>=mem.length)cls='full';else cls='partial';}
+    else if(gN)cls='assigned';
+    if(tot>capacity)cls='over';
+    return '<div class="tcard '+cls+' '+(selA?'target':'')+'" onclick="clickTable('+tableIdx.push(t)+')">'
+      +(tot>=capacity?'<span class="t-full-tag">만석</span>':'')
+      +'<div class="t-no">'+esc(t)+'</div><div class="t-cap">'+tot+'/'+capacity+(gN?' <span style="font-size:10px">(내빈 '+gN+')</span>':'')+'</div><div class="t-chk">✓ '+chk+'</div></div>';
+  }).join('');
+}
+var tableIdx=[]; /* 화면에 그린 테이블 번호 목록 — 버튼은 순번(1부터)만 넘김 */
+function clickTable(n){
+  var t=tableIdx[n-1];if(t===undefined)return;
+  if(selectedId){
+    var mem=membersOf(t).concat(guestsOf(t));
+    if(mem.length>=capacity&&!confirm(t+'번 테이블은 정원('+capacity+')이 찼습니다. 그래도 배정할까요?'))return;
+    assignTable(selectedId,t);
+  }else openModal(t);
+}
+async function assignTable(id,t){
+  var a=attendees.find(function(x){return x.id===id;});
+  var seatNo='';
+  var rr=await sb.rpc('assign_table',{p_id:id,p_table:String(t)});
+  if(!rr.error&&rr.data){
+    if(rr.data.success===false){showToast(rr.data.message,true);return;}
+    seatNo=rr.data.table_no;
+  }else{
+    /* assign_table 함수가 아직 없는 DB(업그레이드 SQL 미실행) → 화면에서 좌석번호 계산 */
+    seatNo=String(t)+'-'+nextSeatNo(t);
+    var r=await sb.from('attendees').update({table_no:seatNo}).eq('id',id);
+    if(r.error){showToast('배정 실패: '+r.error.message,true);return;}
+  }
+  showToast((a?a.name:'')+' → '+seatNo+' 배정');
+  selectedId=null;document.getElementById('rightHint').textContent='';
+  announce();loadData();
+}
+
+/* 테이블 모달 */
+function openModal(t){openTableNo=t;renderModalBody(t);document.getElementById('tableModal').classList.add('show');}
+function closeModal(){openTableNo=null;document.getElementById('tableModal').classList.remove('show');}
+function renderModalBody(t){
+  var mem=membersOf(t),chk=mem.filter(function(m){return m.checked_in;}).length;
+  document.getElementById('mtTitle').textContent=t+'번 테이블';
+  var gs=guestsOf(t);
+  document.getElementById('mtSub').textContent='배정 '+(mem.length+gs.length)+'/'+capacity+'명'+(gs.length?' (내빈 '+gs.length+')':'')+' · 체크인 '+chk+'명';
+  var body=document.getElementById('mtBody');
+  var gHtml=gs.map(function(g){return '<div class="m-member" style="opacity:.75"><span style="font-size:11px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:14px;padding:2px 9px;flex-shrink:0">'+esc(g.assigned_seat)+'</span><div class="mm-left"><div class="mm-name">'+esc(g.name)+' <span style="font-size:10px;color:var(--accent)">내빈</span></div><div class="mm-meta">'+esc([g.org,g.title].filter(Boolean).join(' '))+'</div></div></div>';}).join('');
+  if(!mem.length&&gs.length){body.innerHTML=gHtml+'<div class="m-empty">내빈 좌석은 [좌석 사전배정] 화면에서 바꿀 수 있습니다.</div>';return;}
+  if(!mem.length){body.innerHTML='<div class="m-empty">아직 배정된 참석자가 없습니다.<br>닫고 좌측에서 참석자를 선택해 이 테이블을 누르세요.</div>';return;}
+  mem.sort(function(a,b){var sa=parseInt(seatPart(a.table_no)),sb2=parseInt(seatPart(b.table_no));if(!isNaN(sa)&&!isNaN(sb2))return sa-sb2;return (a.name||'').localeCompare(b.name||'','ko');});
+  body.innerHTML=gHtml+mem.map(function(m){
+    var on=m.checked_in;
+    var meta=[m.org,digitsTail(m.phone)].filter(Boolean).join(' · ');
+    var seatTag=m.table_no?'<span style="font-size:11px;font-weight:700;color:var(--accent-2);background:var(--card-strong);border:1px solid var(--card-border);border-radius:14px;padding:2px 9px;flex-shrink:0">'+esc(m.table_no)+'</span>':'';
+    return '<div class="m-member">'+seatTag+'<div class="mm-left"><div class="mm-name">'+esc(m.name)+'</div><div class="mm-meta">'+esc(meta)+'</div></div>'
+      +'<button class="mm-btn '+(on?'on':'off')+'" onclick="toggleCheck('+m.id+','+(on?'true':'false')+')">'+(on?'✓ 체크인':'체크인')+'</button>'
+      +'<button class="mm-print" title="명찰 인쇄" onclick="printById('+m.id+')">🖨</button>'
+      +'<button class="mm-remove" onclick="unassign('+m.id+')">빼기</button></div>';
+  }).join('');
+}
+async function toggleCheck(id,cur){
+  if(cur){ /* 체크인 취소: 좌석은 유지, 체크인만 해제 */
+    var r=await sb.from('attendees').update({checked_in:false,checked_in_at:null}).eq('id',id);
+    if(r.error){showToast('오류: '+r.error.message,true);return;}
+  }else{ /* 체크인: 좌석 번호 자동 완성 (3 → 3-2) */
+    var r2=await sb.rpc('checkin_assign',{p_id:id,p_capacity:capacity});
+    if(r2.error){showToast('오류: '+r2.error.message,true);return;}
+    if(r2.data&&r2.data.success===false){showToast(r2.data.message,true);return;}
+    noteOverflow(r2.data);
+    if(AUTO_PRINT&&r2.data)printBadge({name:r2.data.name,org:(attendees.find(function(x){return x.id===id;})||{}).org,table_no:r2.data.table_no});
+  }
+  announce();loadData();
+}
+async function unassign(id){
+  var a=attendees.find(function(x){return x.id===id;});
+  var r=await sb.from('attendees').update({table_no:''}).eq('id',id);
+  if(r.error){showToast('오류: '+r.error.message,true);return;}
+  showToast((a?a.name:'')+' 미배정으로 이동');
+  announce();loadData();
+}
+
+/* 참석자 현장 추가 */
+function openAddAtt(){document.getElementById('addAttOverlay').classList.add('show');document.getElementById('aa_name').focus();}
+function closeAddAtt(){document.getElementById('addAttOverlay').classList.remove('show');['aa_name','aa_org','aa_phone'].forEach(function(i){document.getElementById(i).value='';});}
+async function submitAddAtt(withCheckin){
+  var nm=document.getElementById('aa_name').value.trim();
+  if(!nm){showToast('이름을 입력해주세요',true);return;}
+  try{
+    var maxSeq=attendees.reduce(function(m,a){return Math.max(m,a.seq||0);},0);
+    var r=await sb.from('attendees').insert({event_id:EV.id,seq:maxSeq+1,name:nm,org:document.getElementById('aa_org').value.trim(),phone:document.getElementById('aa_phone').value.trim(),note:'현장추가'}).select().single();
+    if(r.error)throw r.error;
+    closeAddAtt();
+    if(withCheckin&&r.data){await quickCheckin(r.data.id);}
+    else{showToast(nm+' 님 등록 완료 (미배정 목록에서 배정하세요)');announce();loadData();}
+  }catch(e){showToast('등록 실패: '+(e.message||e),true);}
+}
+
+/* ═══ 검색 체크인 (개인 + 기관 단체) ═══ */
+var sckList=[];
+function openSearchCk(){document.getElementById('searchCkModal').classList.add('show');document.getElementById('sckInput').value='';sckList=[];sckRender();document.getElementById('sckInput').focus();}
+function closeSearchCk(){document.getElementById('searchCkModal').classList.remove('show');}
+function sckSearch(){
+  var q=(document.getElementById('sckInput').value||'').trim().toLowerCase();
+  if(!q){sckList=[];sckRender();return;}
+  var digits=q.replace(/[^0-9]/g,'');
+  var text=q.replace(/[0-9\s-]/g,'');
+  sckList=attendees.filter(function(a){
+    var ok=true;
+    if(text)ok=(a.name||'').toLowerCase().indexOf(text)>=0||(a.org||'').toLowerCase().indexOf(text)>=0;
+    if(ok&&digits)ok=String(a.phone||'').replace(/[^0-9]/g,'').indexOf(digits)>=0;
+    return ok;
+  });
+  sckRender();
+}
+function sckRender(){
+  var body=document.getElementById('sckBody');
+  var q=(document.getElementById('sckInput').value||'').trim();
+  if(!q){body.innerHTML='<div class="m-empty">검색어를 입력하세요.<br>기관명으로 검색하면 소속 전원이 나옵니다.</div>';document.getElementById('sckBulkBar').style.display='none';return;}
+  if(!sckList.length){body.innerHTML='<div class="m-empty">검색 결과가 없습니다.<br>현장 등록은 [＋ 참석자 현장 추가]를 이용하세요.</div>';document.getElementById('sckBulkBar').style.display='none';return;}
+  var notChecked=sckList.filter(function(a){return !a.checked_in;});
+  var bar=document.getElementById('sckBulkBar');
+  if(notChecked.length>=2){
+    bar.style.display='block';
+    document.getElementById('sckBulkBtn').textContent='✓ 검색된 미체크인 전원 체크인 ('+notChecked.length+'명)';
+  }else bar.style.display='none';
+  body.innerHTML=sckList.map(function(a){
+    var meta=[a.org,digitsTail(a.phone)].filter(Boolean).join(' · ');
+    var seat=a.table_no?'<span style="font-size:11px;font-weight:700;color:var(--accent-2)">'+esc(a.table_no)+'</span>':'<span style="font-size:11px;color:var(--text-3)">미배정</span>';
+    return '<div class="m-member">'+seat+'<div class="mm-left"><div class="mm-name">'+esc(a.name)+'</div><div class="mm-meta">'+esc(meta)+'</div></div>'
+      +(a.checked_in
+        ?'<button class="mm-btn on" onclick="toggleCheck('+a.id+',true);setTimeout(sckRefresh,400)">✓ 체크인</button>'
+        :'<button class="mm-btn off" onclick="sckOne('+a.id+')">체크인</button>')
+      +'<button class="mm-print" title="명찰 인쇄" onclick="printById('+a.id+')">🖨</button></div>';
+  }).join('');
+}
+async function sckOne(id){
+  try{
+    var r=await sb.rpc('checkin_assign',{p_id:id,p_capacity:capacity});
+    if(r.error)throw r.error;
+    if(r.data&&r.data.success===false){showToast(r.data.message,true);return;}
+    showToast(r.data.message||'체크인 완료');noteOverflow(r.data);
+    if(AUTO_PRINT&&r.data)printBadge({name:r.data.name,org:(attendees.find(function(x){return x.id===id;})||{}).org,table_no:r.data.table_no});
+    announce();await loadData();
+    /* 한 명만 검색된 상태였다면 다음 사람을 바로 받을 수 있게 검색칸을 비움 */
+    if(sckList.length<=1){var inp=document.getElementById('sckInput');inp.value='';sckList=[];sckRender();inp.focus();}
+    else sckSearch();
+  }catch(e){showToast('체크인 실패: '+(e.message||e),true);}
+}
+/* Enter: 검색 결과가 한 명이고 아직 체크인 전이면 바로 체크인 */
+function sckKey(e){
+  if(e.key!=='Enter'||e.isComposing)return;
+  e.preventDefault();
+  if(sckList.length===1){if(sckList[0].checked_in)showToast(sckList[0].name+' 님은 이미 체크인되었습니다',true);else sckOne(sckList[0].id);}
+  else if(sckList.length>1)showToast('여러 명이 검색됐습니다 — 목록에서 선택하세요',true);
+}
+async function sckBulk(){
+  var notChecked=sckList.filter(function(a){return !a.checked_in;});
+  if(!notChecked.length)return;
+  if(!confirm(notChecked.length+'명을 한꺼번에 체크인합니다. 좌석 없는 분은 자동 배정됩니다. 계속할까요?'))return;
+  var btn=document.getElementById('sckBulkBtn');btn.disabled=true;
+  var ok=0,fail=0,done=[],over=null;
+  for(var i=0;i<notChecked.length;i++){
+    btn.textContent='체크인 중... ('+(i+1)+'/'+notChecked.length+')';
+    try{
+      var r=await sb.rpc('checkin_assign',{p_id:notChecked[i].id,p_capacity:capacity});
+      if(r.error||(r.data&&r.data.success===false))fail++;
+      else{ok++;done.push({name:notChecked[i].name,org:notChecked[i].org,table_no:(r.data&&r.data.table_no)||notChecked[i].table_no});if(r.data&&r.data.overflow)over=r.data;}
+    }catch(e){fail++;}
+  }
+  btn.disabled=false;
+  showToast('단체 체크인 완료: '+ok+'명'+(fail?' / 실패 '+fail+'명':''),fail>0);
+  noteOverflow(over);
+  announce();await loadData();sckSearch();
+  if(done.length&&confirm('명찰 '+done.length+'장을 연속으로 인쇄할까요?\n(취소하면 목록의 🖨 버튼으로 한 장씩 인쇄할 수 있습니다)'))printBadges(done);
+}
+async function sckRefresh(){await loadData();sckSearch();}
+
+async function setCapacity(){
+  var v=parseInt(document.getElementById('capInput').value);capacity=isNaN(v)||v<1?10:Math.min(v,30);
+  document.getElementById('capInput').value=capacity;
+  renderAll();
+  /* 행사 설정에 저장 → 좌석 자동배정·조감도에도 같은 정원 적용 */
+  var r=await sb.from('events').update({table_capacity:capacity}).eq('id',EV.id);
+  if(r.error){showToast('정원을 이 화면에만 적용했습니다 (전체 적용은 upgrade_v2_1.sql 실행 필요)',true);return;}
+  EV.table_capacity=capacity;try{localStorage.setItem('cache:event:'+EV.code,JSON.stringify(EV));}catch(e){}
+  showToast('테이블 정원 '+capacity+'명 — 모든 화면에 적용');announce();
+}
+function addTable(){
+  var t=prompt('추가할 테이블 번호를 입력하세요 (예: 1, 2, A)');
+  if(t===null)return;t=String(t).trim();if(!t)return;
+  if(customTables.indexOf(t)<0&&membersOf(t).length===0)customTables.push(t);
+  renderMap();
+}
+
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function showToast(m,e){var c=document.getElementById('toastContainer'),t=document.createElement('div');t.className='toast'+(e?' error':'');t.textContent=m;c.appendChild(t);setTimeout(function(){t.remove();},3000);}
+
+(async function(){
+  var ok=await resolveEvent();if(!ok)return;
+  startRT();loadCacheFirst();loadData();
+  /* 안전망: 실시간 알림을 놓쳐도 30초마다, 화면·네트워크가 돌아올 때 다시 맞춤 */
+  setInterval(function(){if(!document.hidden)loadData();},30000);
+  window.addEventListener('online',loadData);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)loadData();});
+})();
+</script>
+</body>
+</html>

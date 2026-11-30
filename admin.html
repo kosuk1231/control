@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>관리 · 행사 운영</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root, [data-theme="dark"]{
+  --bg:#0b0d14; --card:rgba(255,255,255,.055); --card-strong:rgba(255,255,255,.09);
+  --card-border:rgba(255,255,255,.11); --text:#f2f3f7; --text-2:#9aa0b0; --text-3:#5d6373;
+  --accent:#8b7cf6; --accent-2:#5ec8d8; --ok:#4ade80; --warn:#fbbf24; --danger:#f87171;
+  --input:rgba(255,255,255,.07);
+  --mesh:
+    radial-gradient(560px 420px at 12% 8%, rgba(124,92,246,.30), transparent 62%),
+    radial-gradient(620px 480px at 88% 14%, rgba(38,166,196,.22), transparent 60%),
+    radial-gradient(700px 560px at 78% 92%, rgba(216,74,140,.16), transparent 62%),
+    radial-gradient(520px 420px at 8% 88%, rgba(52,120,240,.16), transparent 60%);
+  --shadow:0 10px 40px rgba(0,0,0,.4);
+}
+[data-theme="light"]{
+  --bg:#f4f5fa; --card:rgba(255,255,255,.62); --card-strong:rgba(255,255,255,.88);
+  --card-border:rgba(120,120,160,.16); --text:#1c2030; --text-2:#5a6072; --text-3:#9aa0b2;
+  --accent:#6c5ce7; --accent-2:#0d9bb5; --ok:#16a34a; --warn:#d97706; --danger:#dc2626;
+  --input:rgba(255,255,255,.85);
+  --mesh:
+    radial-gradient(560px 420px at 12% 8%, rgba(150,120,255,.26), transparent 62%),
+    radial-gradient(620px 480px at 88% 14%, rgba(80,200,225,.24), transparent 60%),
+    radial-gradient(700px 560px at 78% 92%, rgba(255,140,190,.20), transparent 62%),
+    radial-gradient(520px 420px at 8% 88%, rgba(110,160,255,.20), transparent 60%);
+  --shadow:0 10px 34px rgba(90,90,140,.14);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;transition:background .3s}
+body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-events:none;z-index:0}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:var(--text-3);border-radius:4px}
+.wrap{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:26px 18px 90px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:10px}
+.icon-btn{width:42px;height:42px;border-radius:14px;border:1px solid var(--card-border);background:var(--card);backdrop-filter:blur(16px);color:var(--text);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;transition:.2s;flex-shrink:0}
+.icon-btn:hover{background:var(--card-strong)}
+.top-title{text-align:center;min-width:0}
+.top-title h1{font-size:21px;font-weight:900}
+.top-title h1 .grad{background:linear-gradient(100deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.top-title .ev{font-size:12px;color:var(--text-2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:8px;justify-content:center;margin-bottom:20px;flex-wrap:wrap}
+.tab{padding:10px 20px;font-size:14px;font-weight:700;background:var(--card);backdrop-filter:blur(14px);color:var(--text-2);border:1px solid var(--card-border);border-radius:999px;cursor:pointer;font-family:inherit;transition:.2s}
+.tab.active{background:linear-gradient(100deg,var(--accent),var(--accent-2));color:#fff;border-color:transparent}
+.pane{display:none}.pane.show{display:block}
+.card{background:var(--card);backdrop-filter:blur(20px);border:1px solid var(--card-border);border-radius:20px;padding:22px 24px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card h2{font-size:15px;font-weight:700;margin-bottom:5px;display:flex;align-items:center;gap:8px}
+.card .sub{font-size:12.5px;color:var(--text-2);line-height:1.6;margin-bottom:15px}
+.btn{padding:11px 19px;font-size:13.5px;font-weight:700;border-radius:13px;border:none;cursor:pointer;font-family:inherit;transition:.18s;display:inline-flex;align-items:center;gap:6px}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-grad{background:linear-gradient(100deg,var(--accent),var(--accent-2));color:#fff}
+.btn-soft{background:var(--card-strong);color:var(--text);border:1px solid var(--card-border)}
+.btn-soft:hover{border-color:var(--accent)}
+.btn-danger{background:rgba(248,113,113,.14);color:var(--danger);border:1px solid rgba(248,113,113,.35)}
+.file-zone{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px dashed var(--card-border);border-radius:15px;padding:26px;text-align:center;cursor:pointer;transition:.2s;background:var(--input)}
+.file-zone:hover{border-color:var(--accent)}
+.file-zone.has-file{border-color:var(--ok);border-style:solid}
+.fz-icon{font-size:28px;margin-bottom:7px}
+.fz-main{font-size:14px;font-weight:700;margin-bottom:3px}
+.fz-sub{font-size:11px;color:var(--text-3)}
+#fileInput{display:none}
+.preview{margin-top:15px;display:none}.preview.show{display:block}
+.prev-stat{font-size:13px;margin-bottom:11px}.prev-stat b{color:var(--accent)}
+.map-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:13px}
+.map-chip{font-size:11px;padding:4px 10px;border-radius:20px;background:var(--card-strong);color:var(--accent-2);border:1px solid var(--card-border)}
+.map-chip.ignored{color:var(--text-3)}
+.prev-table{width:100%;font-size:11px;border-collapse:collapse;margin-bottom:14px;border-radius:10px;overflow:hidden}
+.prev-table th{background:var(--card-strong);color:var(--text-2);padding:6px 8px;text-align:left;font-weight:700;white-space:nowrap}
+.prev-table td{padding:5px 8px;border-top:1px solid var(--card-border);color:var(--text-2);white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.mode-row{display:flex;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+.mode-item{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text-2);cursor:pointer}
+.mode-item input{accent-color:var(--accent);width:15px;height:15px;cursor:pointer}
+.m-danger{color:var(--danger);font-weight:700}
+.btn-row{display:flex;gap:9px;flex-wrap:wrap}
+.result-box{margin-top:13px;font-size:13px;padding:12px 14px;border-radius:13px;display:none;line-height:1.6;white-space:pre-wrap}
+.result-box.show{display:block}
+.result-box.ok{background:rgba(74,222,128,.1);color:var(--ok);border:1px solid rgba(74,222,128,.3)}
+.result-box.err{background:rgba(248,113,113,.1);color:var(--danger);border:1px solid rgba(248,113,113,.3)}
+.count-line{font-size:13px;color:var(--text-2);margin-bottom:14px}.count-line b{color:var(--accent);font-size:16px}
+.hint{font-size:11px;color:var(--text-3);line-height:1.6;margin-top:9px}
+.f-row{margin-bottom:12px}
+.f-row label{display:block;font-size:12px;color:var(--text-2);margin-bottom:5px}
+.f-row input{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--card-border);background:var(--input);color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:.18s}
+.f-row input:focus{border-color:var(--accent)}
+.f-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:520px){.f-grid{grid-template-columns:1fr}}
+.seat-gen{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.seat-gen .f-row{margin-bottom:0;flex:1;min-width:100px}
+.toast-container{position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{padding:12px 20px;background:var(--card-strong);backdrop-filter:blur(20px);border:1px solid var(--card-border);border-radius:14px;color:var(--text);font-size:14px;box-shadow:var(--shadow);animation:tin .3s ease;max-width:320px}
+.toast.error{border-color:var(--danger)}
+@keyframes tin{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+</style>
+</head>
+<body>
+<div class="toast-container" id="toastContainer"></div>
+<div class="wrap">
+  <div class="top">
+    <a class="icon-btn" href="#" onclick="goHome();return false" title="홈으로">🏠</a>
+    <div class="top-title"><h1>행사 <span class="grad">관리</span></h1><div class="ev" id="evLabel">행사 확인 중...</div></div>
+    <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="다크/라이트">🌙</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" id="tab-guests" onclick="switchTab('guests')">🎖 내빈</button>
+    <button class="tab" id="tab-attendees" onclick="switchTab('attendees')">👥 참석자</button>
+    <button class="tab" id="tab-seats" onclick="switchTab('seats')">💺 좌석</button>
+    <button class="tab" id="tab-settings" onclick="switchTab('settings')">⚙️ 설정</button>
+  </div>
+
+  <!-- 명단 (내빈/참석자 공용 pane) -->
+  <div class="pane show" id="pane-list">
+    <div class="card">
+      <h2 id="impTitle"></h2>
+      <div class="sub" id="impDesc"></div>
+      <label class="file-zone" id="fileZone" for="fileInput">
+        <div class="fz-icon">📄</div>
+        <div class="fz-main" id="fzMain">파일 선택 또는 여기로 끌어다 놓기</div>
+        <div class="fz-sub">CSV · XLSX 지원</div>
+      </label>
+      <input type="file" id="fileInput" accept=".csv,.xlsx,.xls">
+      <div class="preview" id="preview">
+        <div class="prev-stat" id="prevStat"></div>
+        <div class="map-grid" id="mapGrid"></div>
+        <table class="prev-table" id="prevTable"></table>
+        <div class="mode-row">
+          <label class="mode-item"><input type="radio" name="mode" value="append" checked> 기존 명단에 <b>추가</b></label>
+          <label class="mode-item"><input type="radio" name="mode" value="replace"> <span class="m-danger">전체 교체</span></label>
+          <label class="mode-item" title="같은 파일을 두 번 올려도 명단이 두 배가 되지 않습니다"><input type="checkbox" id="skipDup" checked> 이미 있는 사람은 건너뛰기</label>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-grad" id="importBtn" onclick="runImport()">명단 등록 실행</button>
+          <button class="btn btn-soft" onclick="clearFile()">취소</button>
+        </div>
+        <div class="result-box" id="importResult"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2 id="expTitle"></h2>
+      <div class="count-line">현재 등록: <b id="rowCount">–</b>명</div>
+      <div class="sub" id="expDesc"></div>
+      <div class="btn-row">
+        <button class="btn btn-grad" onclick="exportList()">현재 명단 다운로드 (.xlsx)</button>
+        <button class="btn btn-soft" onclick="downloadTemplate()">빈 양식 다운로드</button>
+      </div>
+      <div class="hint">빈 양식에 명단을 채워 다시 올리면 됩니다. 한글 머리글을 자동 인식해요.</div>
+    </div>
+  </div>
+
+  <!-- 좌석 -->
+  <div class="pane" id="pane-seats">
+    <div class="card">
+      <h2>🗺️ 배치 구성 (가로 × 세로)</h2>
+      <div class="sub">행사장 실제 배치대로 좌석배치·조감도 화면에 테이블이 깔립니다. 예: 한 줄에 9개씩 4줄이면 가로 9, 세로 4. 0이면 화면 크기에 맞춰 자동 배치됩니다.</div>
+      <div class="seat-gen">
+        <div class="f-row"><label>가로 (한 줄 테이블 수)</label><input type="number" id="lyCols" value="0" min="0" max="30"></div>
+        <div class="f-row"><label>세로 (줄 수)</label><input type="number" id="lyRows" value="0" min="0" max="30"></div>
+        <div class="f-row"><label>테이블당 정원</label><input type="number" id="lyCap" value="10" min="1" max="30"></div>
+        <button class="btn btn-grad" onclick="saveLayout()">저장</button>
+      </div>
+      <div class="result-box" id="lyResult"></div>
+      <div class="hint">가로 × 세로 = 총 테이블 수와 아래 좌석 생성 범위를 맞춰주세요. (예: 9×4=36 → 테이블 1~36)<br>테이블당 정원은 접수 시 좌석 자동배정·참석자 배치·조감도에 똑같이 적용됩니다.</div>
+    </div>
+    <div class="card">
+      <h2>💺 좌석 생성</h2>
+      <div class="sub">내빈 좌석안내 화면에 표시될 좌석을 만듭니다. 테이블 번호 범위와 테이블당 좌석 수를 입력하세요. 좌석번호는 "테이블-순번"(예: 3-1) 형식으로 생성됩니다.</div>
+      <div class="seat-gen">
+        <div class="f-row"><label>테이블 시작</label><input type="number" id="sgFrom" value="1" min="1"></div>
+        <div class="f-row"><label>테이블 끝</label><input type="number" id="sgTo" value="5" min="1"></div>
+        <div class="f-row"><label>테이블당 좌석</label><input type="number" id="sgPer" value="10" min="1" max="30"></div>
+        <button class="btn btn-grad" onclick="genSeats()">생성</button>
+      </div>
+      <div class="count-line" style="margin-top:16px">현재 좌석: <b id="seatCount">–</b>석</div>
+      <div class="btn-row">
+        <button class="btn btn-danger" onclick="clearSeats()">좌석 전체 삭제</button>
+      </div>
+      <div class="hint">이미 있는 좌석번호는 건너뛰므로, 범위를 넓혀 재실행해도 안전합니다. 착석 중인 좌석이 있으면 삭제 전에 확인하세요.</div>
+    </div>
+  </div>
+
+  <!-- 설정 -->
+  <div class="pane" id="pane-settings">
+    <div class="card">
+      <h2>🎪 행사 정보</h2>
+      <div class="sub">행사명·날짜·장소·명찰 문구를 수정합니다. 저장에는 관리 암호가 필요해요.</div>
+      <div class="f-grid">
+        <div class="f-row"><label>행사명</label><input id="stName"></div>
+        <div class="f-row"><label>날짜</label><input id="stDate"></div>
+        <div class="f-row"><label>장소</label><input id="stVenue"></div>
+        <div class="f-row"><label>명찰 상단 문구</label><input id="stBadge"></div>
+      </div>
+      <div class="f-row"><label>관리 암호</label><input id="stPw" type="password" placeholder="저장하려면 암호 입력"></div>
+      <div class="btn-row"><button class="btn btn-grad" onclick="saveEvent()">저장</button></div>
+      <div class="result-box" id="stResult"></div>
+    </div>
+    <div class="card">
+      <h2>🔑 관리 암호 변경</h2>
+      <div class="sub">행사 생성·설정 저장에 쓰는 암호입니다. 초기 암호는 1234이니 꼭 바꿔주세요.</div>
+      <div class="f-grid">
+        <div class="f-row"><label>현재 암호</label><input id="pwOld" type="password"></div>
+        <div class="f-row"><label>새 암호 (4자 이상)</label><input id="pwNew" type="password"></div>
+      </div>
+      <div class="btn-row"><button class="btn btn-grad" onclick="changePw()">암호 변경</button></div>
+      <div class="result-box" id="pwResult"></div>
+    </div>
+    <div class="card">
+      <h2>📦 행사 보관</h2>
+      <div class="sub">끝난 행사를 홈 목록에서 숨깁니다. 명단·기록은 그대로 남고, 홈의 "보관된 행사도 보기"에서 다시 열 수 있어요. <span id="arState"></span></div>
+      <div class="f-row" style="max-width:300px"><label>관리 암호</label><input id="arPw" type="password" placeholder="암호 입력"></div>
+      <div class="btn-row"><button class="btn btn-soft" id="arBtn" onclick="toggleArchive()">이 행사 보관하기</button></div>
+      <div class="result-box" id="arResult"></div>
+    </div>
+    <div class="card">
+      <h2>🧹 행사 데이터 초기화</h2>
+      <div class="sub">리허설 후 본행사 전에 사용하세요. 명단은 유지하고 <b>상태만</b> 초기화합니다 — 내빈은 전원 '대기'로, 좌석은 전부 공석으로, 참석자는 전원 미체크인으로.</div>
+      <div class="f-row" style="max-width:300px"><label>관리 암호</label><input id="rsPw" type="password" placeholder="초기화하려면 암호 입력"></div>
+      <div class="btn-row"><button class="btn btn-danger" onclick="resetEvent()">상태 초기화 실행</button></div>
+      <div class="result-box" id="rsResult"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+  const SUPABASE_URL      = 'https://rhscvjaxnilehzteegjg.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJoc2N2amF4bmlsZWh6dGVlZ2pnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU1MTkzNTIsImV4cCI6MjEwMTA5NTM1Mn0.wppVBcrhnwqxW_4YVjSOp3aULbOul_un22ufguFpoFc';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+</script>
+<script>
+var EV=null, rtChannel=null, currentList='guests', parsedRows=[];
+
+/* 테마 */
+function applyTheme(t){document.documentElement.setAttribute('data-theme',t);document.getElementById('themeBtn').textContent=t==='dark'?'🌙':'☀️';try{localStorage.setItem('theme',t);}catch(e){}}
+function toggleTheme(){applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');}
+(function(){var t='dark';try{t=localStorage.getItem('theme')||'dark';}catch(e){}applyTheme(t);})();
+function goHome(){location.href='index.html';}
+
+/* 행사 확인 */
+function paintEvent(){
+  document.getElementById('evLabel').textContent='🎪 '+EV.name+' · 코드 '+EV.code;
+  document.getElementById('stName').value=EV.name||'';
+  document.getElementById('stDate').value=EV.event_date||'';
+  document.getElementById('stVenue').value=EV.venue||'';
+  document.getElementById('stBadge').value=EV.badge_top||'';
+  document.getElementById('lyCols').value=EV.layout_cols||0;
+  document.getElementById('lyRows').value=EV.layout_rows||0;
+  document.getElementById('lyCap').value=EV.table_capacity||10;
+  var ab=document.getElementById('arBtn');
+  if(ab){ab.textContent=EV.archived?'보관 해제 (목록에 다시 표시)':'이 행사 보관하기';
+    document.getElementById('arState').textContent=EV.archived?'현재 상태: 보관됨 — 홈 목록에서 숨겨져 있습니다.':'현재 상태: 진행 중 — 홈 목록에 표시됩니다.';}
+}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+async function fetchEventByCode(code){
+  var r=await sb.from('events').select('*').eq('code',code).single();
+  if(r.error||!r.data)throw(r.error||new Error('없음'));
+  return r.data;
+}
+async function resolveEvent(){
+  var code=new URLSearchParams(location.search).get('event');
+  if(!code){try{var s=localStorage.getItem('currentEvent');if(s)code=JSON.parse(s).code;}catch(e){}}
+  if(!code){showToast('행사가 지정되지 않았습니다',true);setTimeout(goHome,1400);return false;}
+  /* 캐시 우선 — 일시적 연결 흔들림에도 화면이 비지 않도록 */
+  try{var c=localStorage.getItem('cache:event:'+code);if(c){EV=JSON.parse(c);paintEvent();}}catch(e){}
+  /* 네트워크 조회: 실패 시 1.2초 후 한 번 더 시도 (프로젝트 기동 직후 등 일시적 실패 대비) */
+  for(var attempt=0;attempt<2;attempt++){
+    try{
+      EV=await fetchEventByCode(code);
+      try{localStorage.setItem('cache:event:'+code,JSON.stringify(EV));}catch(e){}
+      paintEvent();
+      return true;
+    }catch(e){
+      if(attempt===0){await new Promise(function(res){setTimeout(res,1200);});continue;}
+      if(EV){ showToast('서버 연결이 불안정합니다. 저장된 정보로 표시 중입니다.',true); return true; }
+      showToast('행사를 찾을 수 없습니다: '+code,true); setTimeout(goHome,1800); return false;
+    }
+  }
+}
+function announce(){if(rtChannel)rtChannel.send({type:'broadcast',event:'change',payload:{t:Date.now()}});}
+function startRT(){rtChannel=sb.channel('event:'+EV.id).subscribe();}
+
+/* 명단 탭 설정 */
+var VALID_STATUS={'대기':1,'입장':1,'착석':1,'불참':1};
+function truthy(v){var s=String(v).trim();return s==='✓'||s==='O'||s==='o'||s==='Y'||s==='y'||s==='참석'||s==='완료'||s==='TRUE'||s==='true'||v===true;}
+var CFG={
+  guests:{table:'guests',noun:'내빈',
+    impDesc:'구글시트 CSV/Excel의 한글 컬럼을 자동 인식합니다. 머리글: 내빈ID·우선순위·구분·성함·소속·직함·연락처·이메일·지정좌석·비고·소개완료·사진',
+    expDesc:'입장시간·착석좌석·소개완료 상태까지 포함해 Excel로 내려받습니다.',
+    colmap:{'내빈id':'guest_code','내빈ID':'guest_code','코드':'guest_code','우선순위':'priority','순위':'priority','구분':'category','성함':'name','이름':'name','소속':'org','기관':'org','단체':'org','직함':'title','직책':'title','연락처':'phone','전화':'phone','휴대폰':'phone','핸드폰':'phone','이메일':'email','메일':'email','상태':'status','지정좌석':'assigned_seat','지정석':'assigned_seat','비고':'note','메모':'note','소개완료':'introduced','사진':'photo_url','사진url':'photo_url','사진링크':'photo_url'},
+    ignore:{'실제좌석':1,'입장시간':1,'착석시간':1},
+    toObj:function(o){var g={};Object.keys(o).forEach(function(k){var key=String(k).trim();var col=CFG.guests.colmap[key]||CFG.guests.colmap[key.toLowerCase()];if(!col)return;var v=o[k];
+      if(col==='priority'){g.priority=(v===''||v==null)?999:Number(v);if(isNaN(g.priority))g.priority=999;}
+      else if(col==='introduced'){g.introduced=truthy(v);}
+      else if(col==='status'){var st=String(v).trim();g.status=VALID_STATUS[st]?st:'대기';}
+      else{g[col]=String(v==null?'':v).trim();}});
+      if(!g.name)return null;if(g.priority==null)g.priority=999;if(!g.status)g.status='대기';if(g.introduced===undefined)g.introduced=false;return g;},
+    sampleCols:['성함','소속','직함','지정좌석','우선순위'],
+    sampleRow:function(g){return[g.name,g.org,g.title,g.assigned_seat,g.priority];},
+    exportRow:function(g){return{'내빈ID':g.guest_code||'','우선순위':g.priority,'구분':g.category||'','성함':g.name||'','소속':g.org||'','직함':g.title||'','연락처':g.phone||'','이메일':g.email||'','상태':g.status||'','지정좌석':g.assigned_seat||'','실제좌석':g.actual_seat||'','입장시간':fmtTime(g.entered_at),'착석시간':fmtTime(g.seated_at),'비고':g.note||'','소개완료':g.introduced?'✓':'','사진':g.photo_url||''};},
+    template:[{'내빈ID':'V01','우선순위':1,'구분':'주요내빈','성함':'홍길동','소속':'서울특별시','직함':'시장','연락처':'','이메일':'','상태':'대기','지정좌석':'3-1','비고':'','소개완료':'','사진':''}],
+    orderBy:'priority'},
+  attendees:{table:'attendees',noun:'참석자',
+    impDesc:'참석자 엑셀의 한글 컬럼을 자동 인식합니다. 머리글: 연번·성함·소속·생년월일·연락처·이메일·편의제공조사·좌석배정·참석여부',
+    expDesc:'체크인 여부·시각까지 포함해 Excel로 내려받습니다.',
+    colmap:{'연번':'seq','번호':'seq','성함':'name','이름':'name','소속':'org','기관':'org','단체':'org','생년월일':'birthdate','생일':'birthdate','연락처':'phone','전화':'phone','휴대폰':'phone','핸드폰':'phone','이메일':'email','메일':'email','편의제공조사':'note','비고':'note','메모':'note','좌석배정':'table_no','좌석':'table_no','테이블':'table_no','참석여부':'checked_in','체크인':'checked_in'},
+    ignore:{'체크인시각':1},
+    toObj:function(o){var a={};Object.keys(o).forEach(function(k){var key=String(k).trim();var col=CFG.attendees.colmap[key]||CFG.attendees.colmap[key.toLowerCase()];if(!col)return;var v=o[k];
+      if(col==='seq'){a.seq=(v===''||v==null)?null:Number(v);if(isNaN(a.seq))a.seq=null;}
+      else if(col==='checked_in'){a.checked_in=truthy(v);}
+      else{a[col]=String(v==null?'':v).trim();}});
+      if(!a.name)return null;if(a.checked_in===undefined)a.checked_in=false;return a;},
+    sampleCols:['성함','소속','연락처','좌석배정'],
+    sampleRow:function(a){return[a.name,a.org,a.phone,a.table_no];},
+    exportRow:function(a){return{'연번':a.seq||'','성함':a.name||'','소속':a.org||'','생년월일':a.birthdate||'','연락처':a.phone||'','이메일':a.email||'','편의제공조사':a.note||'','좌석배정':a.table_no||'','참석여부':a.checked_in?'O':'','체크인시각':fmtTime(a.checked_in_at)};},
+    template:[{'연번':1,'성함':'홍길동','소속':'○○종합사회복지관','생년월일':'','연락처':'010-1234-5678','이메일':'','편의제공조사':'','좌석배정':'1','참석여부':''}],
+    orderBy:'seq'}
+};
+
+/* 탭 전환 */
+function switchTab(t){
+  ['guests','attendees','seats','settings'].forEach(function(k){document.getElementById('tab-'+k).classList.toggle('active',k===t);});
+  var isList=(t==='guests'||t==='attendees');
+  document.getElementById('pane-list').classList.toggle('show',isList);
+  document.getElementById('pane-seats').classList.toggle('show',t==='seats');
+  document.getElementById('pane-settings').classList.toggle('show',t==='settings');
+  if(isList){currentList=t;var c=CFG[t];
+    document.getElementById('impTitle').textContent='📥 '+c.noun+' 명단 불러오기';
+    document.getElementById('expTitle').textContent='📤 '+c.noun+' 명단 내려받기';
+    document.getElementById('impDesc').textContent=c.impDesc;
+    document.getElementById('expDesc').textContent=c.expDesc;
+    clearFile();refreshCount();}
+  if(t==='seats')refreshSeatCount();
+}
+
+/* 카운트 */
+async function refreshCount(){
+  try{var r=await sb.from(CFG[currentList].table).select('*',{count:'exact',head:true}).eq('event_id',EV.id);
+  document.getElementById('rowCount').textContent=r.error?'–':(r.count||0);}catch(e){}
+}
+async function refreshSeatCount(){
+  try{var r=await sb.from('seats').select('*',{count:'exact',head:true}).eq('event_id',EV.id);
+  document.getElementById('seatCount').textContent=r.error?'–':(r.count||0);}catch(e){}
+}
+
+/* 파일 파싱 */
+document.getElementById('fileInput').addEventListener('change',function(e){
+  var f=e.target.files[0];if(!f)return;
+  document.getElementById('fzMain').textContent=f.name;
+  document.getElementById('fileZone').classList.add('has-file');
+  var reader=new FileReader();
+  reader.onload=function(ev){try{var wb=XLSX.read(new Uint8Array(ev.target.result),{type:'array'});var ws=wb.Sheets[wb.SheetNames[0]];parsedRows=XLSX.utils.sheet_to_json(ws,{defval:''});showPreview(parsedRows);}catch(err){showToast('파일을 읽지 못했습니다: '+err.message,true);}};
+  reader.readAsArrayBuffer(f);
+});
+function showPreview(rows){
+  var c=CFG[currentList];
+  if(!rows.length){showToast('빈 파일입니다',true);return;}
+  var headers=Object.keys(rows[0]);
+  var grid=document.getElementById('mapGrid');grid.innerHTML='';
+  headers.forEach(function(h){var key=String(h).trim();var col=c.colmap[key]||c.colmap[key.toLowerCase()];var chip=document.createElement('span');
+    if(col){chip.className='map-chip';chip.textContent=key+' → '+col;}
+    else if(c.ignore[key]){chip.className='map-chip ignored';chip.textContent=key+' (운영 자동)';}
+    else{chip.className='map-chip ignored';chip.textContent=key+' (무시)';}
+    grid.appendChild(chip);});
+  var valid=rows.map(c.toObj).filter(Boolean);
+  document.getElementById('prevStat').innerHTML='총 <b>'+rows.length+'</b>행 중 등록 가능 <b>'+valid.length+'</b>'+c.noun+' (성함 없는 행 제외)';
+  var tb=document.getElementById('prevTable');
+  tb.innerHTML='<tr>'+c.sampleCols.map(function(x){return'<th>'+x+'</th>';}).join('')+'</tr>'
+    +valid.slice(0,3).map(function(g){return'<tr>'+c.sampleRow(g).map(function(v){return'<td>'+esc(v)+'</td>';}).join('')+'</tr>';}).join('');
+  document.getElementById('importResult').className='result-box';
+  document.getElementById('preview').classList.add('show');
+}
+async function runImport(){
+  var c=CFG[currentList];
+  var valid=parsedRows.map(c.toObj).filter(Boolean);
+  if(!valid.length){showToast('등록할 행이 없습니다',true);return;}
+  valid.forEach(function(v){v.event_id=EV.id;});
+  var mode=document.querySelector('input[name=mode]:checked').value;
+  if(mode==='replace'&&!confirm('이 행사의 기존 '+c.noun+' 명단을 모두 삭제하고 '+valid.length+'명을 새로 등록합니다. 계속할까요?'))return;
+  var btn=document.getElementById('importBtn');btn.disabled=true;btn.textContent='등록 중...';
+  var box=document.getElementById('importResult');
+  try{
+    var skipped=0;
+    if(document.getElementById('skipDup').checked){
+      /* 중복 기준: 성함 + 소속 + 연락처(숫자만). 추가 모드면 기존 명단과도 비교 */
+      var seen={};
+      if(mode==='append'){
+        var ex=await sb.from(c.table).select('name,org,phone').eq('event_id',EV.id);
+        if(ex.error)throw ex.error;
+        (ex.data||[]).forEach(function(x){seen[dupKey(x)]=1;});
+      }
+      var uniq=[];
+      valid.forEach(function(v){var k=dupKey(v);if(seen[k]){skipped++;return;}seen[k]=1;uniq.push(v);});
+      valid=uniq;
+    }
+    if(!valid.length){box.className='result-box ok show';box.textContent='ℹ️ 새로 등록할 사람이 없습니다 — '+skipped+'명 모두 이미 명단에 있습니다';return;}
+    if(mode==='replace'){var del=await sb.from(c.table).delete().eq('event_id',EV.id);if(del.error)throw del.error;}
+    for(var i=0;i<valid.length;i+=500){var ins=await sb.from(c.table).insert(valid.slice(i,i+500));if(ins.error)throw ins.error;}
+    box.className='result-box ok show';box.textContent='✅ '+valid.length+c.noun+' 등록 완료'+(mode==='replace'?' (전체 교체)':' (추가)')+(skipped?' · 중복 '+skipped+'명 건너뜀':'');
+    showToast(valid.length+'명 등록 완료'+(skipped?' (중복 '+skipped+'명 제외)':''));announce();refreshCount();clearFile();
+  }catch(e){box.className='result-box err show';box.textContent='❌ 등록 실패: '+(e.message||e);showToast('등록 실패',true);}
+  finally{btn.disabled=false;btn.textContent='명단 등록 실행';}
+}
+function dupKey(x){return [String(x.name||'').replace(/\s/g,''),String(x.org||'').replace(/\s/g,''),String(x.phone||'').replace(/[^0-9]/g,'')].join('|');}
+function clearFile(){parsedRows=[];document.getElementById('fileInput').value='';document.getElementById('fzMain').textContent='파일 선택 또는 여기로 끌어다 놓기';document.getElementById('fileZone').classList.remove('has-file');document.getElementById('preview').classList.remove('show');}
+
+/* 내려받기 */
+function fmtTime(v){if(!v)return'';var d=new Date(v);if(isNaN(d.getTime()))return'';return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function todayStr(){var n=new Date();return n.getFullYear()+''+String(n.getMonth()+1).padStart(2,'0')+String(n.getDate()).padStart(2,'0');}
+async function exportList(){
+  var c=CFG[currentList];
+  try{
+    var r=await sb.from(c.table).select('*').eq('event_id',EV.id).order(c.orderBy,{ascending:true});
+    if(r.error)throw r.error;
+    var rows=(r.data||[]).map(c.exportRow);
+    if(!rows.length){showToast('내려받을 명단이 없습니다',true);return;}
+    var ws=XLSX.utils.json_to_sheet(rows);var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,c.noun+'명단');
+    XLSX.writeFile(wb,EV.name+'_'+c.noun+'명단_'+todayStr()+'.xlsx');
+    showToast(rows.length+'명 다운로드');
+  }catch(e){showToast('다운로드 실패: '+(e.message||e),true);}
+}
+function downloadTemplate(){var c=CFG[currentList];var ws=XLSX.utils.json_to_sheet(c.template);var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,c.noun+'명단');XLSX.writeFile(wb,c.noun+'명단_양식.xlsx');}
+
+/* 배치 구성 저장 */
+async function saveLayout(){
+  var c=Math.max(0,parseInt(document.getElementById('lyCols').value)||0);
+  var rw=Math.max(0,parseInt(document.getElementById('lyRows').value)||0);
+  var cap=parseInt(document.getElementById('lyCap').value);cap=isNaN(cap)||cap<1?10:Math.min(cap,30);
+  var box=document.getElementById('lyResult');
+  try{
+    var r=await sb.from('events').update({layout_cols:c,layout_rows:rw}).eq('id',EV.id);
+    if(r.error)throw r.error;
+    EV.layout_cols=c;EV.layout_rows=rw;
+    /* 정원은 별도 저장 — 업그레이드 SQL 실행 전이면 배치만 저장하고 안내 */
+    var capNote='';
+    var r2=await sb.from('events').update({table_capacity:cap}).eq('id',EV.id);
+    if(r2.error)capNote=' · ⚠ 정원은 저장되지 않았습니다 (upgrade_v2_1.sql 실행 후 다시 저장)';
+    else{EV.table_capacity=cap;capNote=' · 정원 '+cap+'명';}
+    try{localStorage.setItem('cache:event:'+EV.code,JSON.stringify(EV));}catch(e){}
+    box.className='result-box '+(r2.error?'err':'ok')+' show';
+    box.textContent=(c>0?('✅ 저장됨 — 가로 '+c+(rw>0?' × 세로 '+rw+' (총 '+(c*rw)+'개)':'')):'✅ 저장됨 — 자동 배치')+capNote;
+    announce();
+  }catch(e){box.className='result-box err show';box.textContent='오류: '+(e.message||e);}
+}
+
+/* 좌석 생성/삭제 */
+async function genSeats(){
+  var f=parseInt(document.getElementById('sgFrom').value),t=parseInt(document.getElementById('sgTo').value),p=parseInt(document.getElementById('sgPer').value);
+  if(isNaN(f)||isNaN(t)||isNaN(p)||f<1||t<f||p<1){showToast('범위를 확인해주세요',true);return;}
+  if((t-f+1)*p>500){showToast('한 번에 500석까지 생성 가능합니다',true);return;}
+  var rows=[];
+  for(var tb=f;tb<=t;tb++)for(var s=1;s<=p;s++)rows.push({event_id:EV.id,seat_no:tb+'-'+s,row_label:String(tb),seat_order:s});
+  var r=await sb.from('seats').upsert(rows,{onConflict:'event_id,seat_no',ignoreDuplicates:true});
+  if(r.error){showToast('생성 실패: '+r.error.message,true);return;}
+  showToast('좌석 생성 완료 (테이블 '+f+'~'+t+', 각 '+p+'석)');announce();refreshSeatCount();
+}
+async function clearSeats(){
+  if(!confirm('이 행사의 좌석을 전부 삭제합니다. 착석 정보도 사라집니다. 계속할까요?'))return;
+  var r=await sb.from('seats').delete().eq('event_id',EV.id);
+  if(r.error){showToast('삭제 실패: '+r.error.message,true);return;}
+  showToast('좌석 전체 삭제 완료');announce();refreshSeatCount();
+}
+
+/* 행사 설정 저장 */
+async function saveEvent(){
+  var pw=document.getElementById('stPw').value;
+  var box=document.getElementById('stResult');
+  if(!pw){box.className='result-box err show';box.textContent='관리 암호를 입력해주세요';return;}
+  try{
+    var v=await sb.rpc('verify_admin',{p_password:pw});
+    if(v.error)throw v.error;
+    if(!v.data){box.className='result-box err show';box.textContent='암호가 일치하지 않습니다';return;}
+    var patch={name:document.getElementById('stName').value.trim(),event_date:document.getElementById('stDate').value.trim(),venue:document.getElementById('stVenue').value.trim(),badge_top:document.getElementById('stBadge').value.trim()};
+    if(!patch.name){box.className='result-box err show';box.textContent='행사명은 비울 수 없습니다';return;}
+    var r=await sb.from('events').update(patch).eq('id',EV.id);
+    if(r.error)throw r.error;
+    EV=Object.assign(EV,patch);
+    try{localStorage.setItem('cache:event:'+EV.code,JSON.stringify(EV));}catch(e){}
+    document.getElementById('evLabel').textContent='🎪 '+EV.name+' · 코드 '+EV.code;
+    document.getElementById('stPw').value='';
+    box.className='result-box ok show';box.textContent='✅ 행사 정보가 저장되었습니다';
+    announce();
+  }catch(e){box.className='result-box err show';box.textContent='오류: '+(e.message||e);}
+}
+
+/* 암호 변경 */
+async function changePw(){
+  var o=document.getElementById('pwOld').value,n=document.getElementById('pwNew').value;
+  var box=document.getElementById('pwResult');
+  try{
+    var r=await sb.rpc('change_admin_password',{p_old:o,p_new:n});
+    if(r.error)throw r.error;
+    box.className='result-box '+(r.data.success?'ok':'err')+' show';
+    box.textContent=(r.data.success?'✅ ':'❌ ')+r.data.message;
+    if(r.data.success){document.getElementById('pwOld').value='';document.getElementById('pwNew').value='';}
+  }catch(e){box.className='result-box err show';box.textContent='오류: '+(e.message||e);}
+}
+
+/* 행사 보관 / 보관 해제 */
+async function toggleArchive(){
+  var pw=document.getElementById('arPw').value;
+  var box=document.getElementById('arResult');
+  if(!pw){box.className='result-box err show';box.textContent='관리 암호를 입력해주세요';return;}
+  try{
+    var v=await sb.rpc('verify_admin',{p_password:pw});
+    if(v.error)throw v.error;
+    if(!v.data){box.className='result-box err show';box.textContent='암호가 일치하지 않습니다';return;}
+    var next=!EV.archived;
+    var r=await sb.from('events').update({archived:next}).eq('id',EV.id);
+    if(r.error)throw r.error;
+    EV.archived=next;
+    try{localStorage.setItem('cache:event:'+EV.code,JSON.stringify(EV));localStorage.removeItem('cache:events');}catch(e){}
+    document.getElementById('arPw').value='';
+    paintEvent();
+    box.className='result-box ok show';box.textContent=next?'✅ 보관했습니다 — 홈 목록에서 숨겨집니다':'✅ 보관을 해제했습니다 — 홈 목록에 다시 표시됩니다';
+  }catch(e){box.className='result-box err show';box.textContent='오류: '+(e.message||e);}
+}
+
+/* 상태 초기화 */
+async function resetEvent(){
+  var pw=document.getElementById('rsPw').value;
+  var box=document.getElementById('rsResult');
+  if(!pw){box.className='result-box err show';box.textContent='관리 암호를 입력해주세요';return;}
+  var v=await sb.rpc('verify_admin',{p_password:pw});
+  if(v.error){box.className='result-box err show';box.textContent='서버에 연결하지 못했습니다: '+(v.error.message||v.error);return;}
+  if(!v.data){box.className='result-box err show';box.textContent='암호가 일치하지 않습니다';return;}
+  if(!confirm('내빈 상태·좌석 점유·참석자 체크인이 모두 초기 상태로 돌아갑니다. 명단 자체는 유지됩니다. 계속할까요?'))return;
+  try{
+    var r1=await sb.from('guests').update({status:'대기',actual_seat:'',entered_at:null,seated_at:null,introduced:false}).eq('event_id',EV.id);
+    if(r1.error)throw r1.error;
+    var r2=await sb.from('seats').update({occupant_id:null}).eq('event_id',EV.id);
+    if(r2.error)throw r2.error;
+    var r3=await sb.from('attendees').update({checked_in:false,checked_in_at:null}).eq('event_id',EV.id);
+    if(r3.error)throw r3.error;
+    document.getElementById('rsPw').value='';
+    box.className='result-box ok show';box.textContent='✅ 상태 초기화 완료 — 모든 화면이 처음 상태로 돌아갔습니다';
+    showToast('상태 초기화 완료');announce();refreshCount();refreshSeatCount();
+  }catch(e){box.className='result-box err show';box.textContent='오류: '+(e.message||e);}
+}
+
+function showToast(m,e){var c=document.getElementById('toastContainer'),t=document.createElement('div');t.className='toast'+(e?' error':'');t.textContent=m;c.appendChild(t);setTimeout(function(){t.remove();},3000);}
+
+/* 드래그앤드롭 */
+var fz=document.getElementById('fileZone');
+['dragover','dragenter'].forEach(function(ev){fz.addEventListener(ev,function(e){e.preventDefault();fz.classList.add('has-file');});});
+fz.addEventListener('dragleave',function(){if(!parsedRows.length)fz.classList.remove('has-file');});
+fz.addEventListener('drop',function(e){e.preventDefault();var f=e.dataTransfer.files[0];if(f){document.getElementById('fileInput').files=e.dataTransfer.files;document.getElementById('fileInput').dispatchEvent(new Event('change'));}});
+
+/* 시작 */
+(async function(){
+  var ok=await resolveEvent();
+  if(!ok)return;
+  startRT();
+  switchTab('guests');
+})();
+</script>
+</body>
+</html>

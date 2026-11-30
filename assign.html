@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>좌석 사전배정</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root, [data-theme="dark"]{
+  --bg:#0b0d14; --card:rgba(255,255,255,.055); --card-strong:rgba(255,255,255,.09);
+  --card-border:rgba(255,255,255,.11); --text:#f2f3f7; --text-2:#9aa0b0; --text-3:#5d6373;
+  --accent:#8b7cf6; --accent-2:#5ec8d8; --ok:#4ade80; --warn:#fbbf24; --danger:#f87171; --blue:#60a5fa;
+  --input:rgba(255,255,255,.07);
+  --mesh:
+    radial-gradient(560px 420px at 12% 8%, rgba(124,92,246,.30), transparent 62%),
+    radial-gradient(620px 480px at 88% 14%, rgba(38,166,196,.22), transparent 60%),
+    radial-gradient(700px 560px at 78% 92%, rgba(216,74,140,.16), transparent 62%),
+    radial-gradient(520px 420px at 8% 88%, rgba(52,120,240,.16), transparent 60%);
+  --shadow:0 10px 40px rgba(0,0,0,.4);
+}
+[data-theme="light"]{
+  --bg:#f4f5fa; --card:rgba(255,255,255,.62); --card-strong:rgba(255,255,255,.88);
+  --card-border:rgba(120,120,160,.16); --text:#1c2030; --text-2:#5a6072; --text-3:#9aa0b2;
+  --accent:#6c5ce7; --accent-2:#0d9bb5; --ok:#16a34a; --warn:#d97706; --danger:#dc2626; --blue:#2563eb;
+  --input:rgba(255,255,255,.85);
+  --mesh:
+    radial-gradient(560px 420px at 12% 8%, rgba(150,120,255,.26), transparent 62%),
+    radial-gradient(620px 480px at 88% 14%, rgba(80,200,225,.24), transparent 60%),
+    radial-gradient(700px 560px at 78% 92%, rgba(255,140,190,.20), transparent 62%),
+    radial-gradient(520px 420px at 8% 88%, rgba(110,160,255,.20), transparent 60%);
+  --shadow:0 10px 34px rgba(90,90,140,.14);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;width:100%}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);overflow:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-events:none;z-index:0}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--text-3);border-radius:4px}
+.app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+.app-header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--card);backdrop-filter:blur(20px);border-bottom:1px solid var(--card-border);min-height:56px;flex-shrink:0;gap:10px}
+.hbtn{background:var(--card-strong);border:1px solid var(--card-border);color:var(--text-2);font-size:13px;padding:7px 13px;border-radius:11px;cursor:pointer;font-family:inherit;text-decoration:none;transition:.2s;white-space:nowrap}
+.hbtn:hover{color:var(--accent);border-color:var(--accent)}
+.title-area{text-align:center;min-width:0}
+.title-area h2{font-size:16px;font-weight:700;background:linear-gradient(100deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.title-area .subtitle{font-size:11px;color:var(--text-3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr-right{display:flex;align-items:center;gap:8px}
+.status-badge{font-size:11px;color:var(--text-3);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.status-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pulse 2s infinite}
+.status-badge .dot.off{background:var(--danger);animation:none}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.stats-bar{padding:8px 18px;flex-shrink:0;border-bottom:1px solid var(--card-border);font-size:12.5px;color:var(--text-2);display:flex;gap:16px;flex-wrap:wrap;align-items:center;background:var(--card)}
+.stats-bar b{font-weight:700}
+.toolbar{display:flex;align-items:center;gap:9px;padding:9px 18px;flex-shrink:0;flex-wrap:wrap;background:var(--card);border-bottom:1px solid var(--card-border)}
+.toolbar label{font-size:12px;color:var(--text-3)}
+.toolbar input[type=number]{width:58px;padding:6px 8px;background:var(--input);border:1px solid var(--card-border);border-radius:10px;color:var(--text);font-family:inherit;font-size:13px;outline:none}
+.tbtn{padding:8px 13px;font-size:12px;font-weight:700;background:var(--card-strong);color:var(--text-2);border:1px solid var(--card-border);border-radius:11px;cursor:pointer;font-family:inherit;transition:.2s}
+.tbtn:hover{border-color:var(--accent);color:var(--accent)}
+.legend{font-size:11px;color:var(--text-3)}
+.body{flex:1;display:flex;overflow:hidden}
+.left{width:310px;min-width:240px;display:flex;flex-direction:column;border-right:1px solid var(--card-border);background:var(--card)}
+.left-header{padding:12px 16px;font-size:13px;font-weight:700;color:var(--accent);border-bottom:1px solid var(--card-border);display:flex;justify-content:space-between;align-items:center}
+.search-box{padding:10px 13px;flex-shrink:0}
+.search-box input{width:100%;padding:9px 12px;background:var(--input);border:1px solid var(--card-border);border-radius:12px;color:var(--text);font-size:14px;font-family:inherit;outline:none}
+.search-box input:focus{border-color:var(--accent)}
+.unassigned-list{flex:1;overflow-y:auto;padding:4px 12px 12px}
+.ua-item{padding:11px 14px;border-radius:13px;cursor:pointer;margin-bottom:6px;border:1.5px solid transparent;background:var(--card-strong);transition:.18s}
+.ua-item.selected{border-color:var(--accent)}
+.ua-name{font-size:15px;font-weight:700}
+.ua-meta{font-size:11px;color:var(--text-2);margin-top:2px}
+.ua-checked{font-size:10px;color:var(--ok);font-weight:700}
+.ua-empty{text-align:center;color:var(--text-3);padding:28px 16px;font-size:13px;line-height:1.6}
+.right{flex:1;display:flex;flex-direction:column}
+.right-hint{padding:8px 20px;font-size:12px;color:var(--accent-2);flex-shrink:0;text-align:center;min-height:31px}
+.map{flex:1;overflow-y:auto;padding:14px 22px 28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(114px,1fr));gap:13px;align-content:start}
+.tcard{aspect-ratio:1;border-radius:50%;background:var(--card);backdrop-filter:blur(10px);border:3px solid var(--card-border);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:.18s;position:relative;padding:8px}
+.tcard:hover{transform:scale(1.04)}
+.t-no{font-size:19px;font-weight:900}
+.t-cap{font-size:12px;color:var(--text-2);margin-top:2px}
+.t-chk{font-size:11px;font-weight:700;margin-top:1px}
+.tcard.empty .t-no{color:var(--text-3)}
+.tcard.assigned{border-color:var(--accent)}
+.tcard.assigned .t-chk{color:var(--accent)}
+.tcard.partial{border-color:var(--warn)}
+.tcard.partial .t-chk{color:var(--warn)}
+.tcard.full{border-color:var(--ok)}
+.tcard.full .t-chk{color:var(--ok)}
+.tcard.over{border-color:var(--danger)}
+.tcard.target{border-color:var(--accent)!important;background:var(--card-strong)!important}
+.t-full-tag{position:absolute;top:8px;right:10px;font-size:9px;color:var(--danger);font-weight:700}
+.map-empty{grid-column:1/-1;text-align:center;color:var(--text-3);padding:46px 20px;line-height:1.7}
+.map-empty .me-icon{font-size:38px;margin-bottom:12px}
+.overlay{display:none;position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px}
+.overlay.show{display:flex}
+.modal{background:var(--card-strong);backdrop-filter:blur(28px);border:1px solid var(--card-border);border-radius:20px;width:100%;max-width:440px;max-height:82vh;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.modal-head{padding:19px 22px 13px;border-bottom:1px solid var(--card-border);display:flex;align-items:center;justify-content:space-between}
+.modal-head h3{font-size:18px;font-weight:900;background:linear-gradient(100deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.m-sub{font-size:12px;color:var(--text-2);margin-top:3px}
+.m-close{background:none;border:none;color:var(--text-3);font-size:19px;cursor:pointer}
+.modal-body{flex:1;overflow-y:auto;padding:12px 16px}
+.m-member{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:13px;background:var(--card);margin-bottom:7px}
+.mm-left{flex:1;min-width:0}
+.mm-name{font-size:15px;font-weight:700}
+.mm-meta{font-size:11px;color:var(--text-2);margin-top:1px}
+.mm-btn{padding:6px 11px;font-size:12px;font-weight:700;border-radius:18px;border:1px solid;cursor:pointer;font-family:inherit;background:none;white-space:nowrap}
+.mm-btn.on{background:rgba(74,222,128,.12);color:var(--ok);border-color:rgba(74,222,128,.4)}
+.mm-btn.off{color:var(--text-3);border-color:var(--card-border)}
+.mm-print{background:none;border:none;color:var(--accent-2);font-size:15px;cursor:pointer;padding:4px}
+.mm-remove{background:none;border:none;color:var(--danger);font-size:12px;cursor:pointer;padding:4px;font-family:inherit}
+.m-empty{text-align:center;color:var(--text-3);padding:22px;font-size:13px;line-height:1.6}
+.modal-foot{padding:11px 16px 15px;border-top:1px solid var(--card-border);font-size:11.5px;color:var(--text-3);text-align:center}
+.guide-banner{margin:10px 18px 0;padding:12px 15px;border-radius:14px;background:var(--card-strong);border:1px solid var(--card-border);font-size:12px;color:var(--text-2);line-height:1.6;display:flex;gap:11px;align-items:flex-start;flex-shrink:0}
+.guide-banner .gb-x{margin-left:auto;background:none;border:none;color:var(--text-3);cursor:pointer;font-size:14px;flex-shrink:0}
+.guide-banner b{color:var(--text)}
+.toast-container{position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{padding:12px 20px;background:var(--card-strong);backdrop-filter:blur(20px);border:1px solid var(--card-border);border-radius:14px;color:var(--text);font-size:14px;box-shadow:var(--shadow);animation:tin .3s ease;max-width:320px}
+.toast.error{border-color:var(--danger)}
+@keyframes tin{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+.loading-state{display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-3);gap:10px}
+.spinner{width:24px;height:24px;border:2px solid var(--card-strong);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:600px){.left{width:190px;min-width:155px}.map{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}}
+/* 사전배정 전용 */
+.ltabs{display:flex;gap:6px;padding:10px 13px 0}
+.ltab{flex:1;padding:9px 6px;font-size:13px;font-weight:700;border-radius:11px;border:1px solid var(--card-border);background:var(--card-strong);color:var(--text-2);cursor:pointer;font-family:inherit}
+.ltab.active{background:linear-gradient(100deg,var(--accent),var(--accent-2));color:#fff;border-color:transparent}
+.lfilter{display:flex;gap:6px;padding:8px 13px 0;font-size:12px}
+.fchip{padding:5px 11px;border-radius:16px;border:1px solid var(--card-border);background:none;color:var(--text-3);cursor:pointer;font-family:inherit;font-size:12px}
+.fchip.active{color:var(--accent);border-color:var(--accent);font-weight:700}
+.ua-item{display:flex;align-items:center;gap:8px}
+.ua-main{flex:1;min-width:0}
+.seat-tag{font-size:11px;font-weight:700;color:var(--accent-2);background:var(--card);border:1px solid var(--card-border);border-radius:14px;padding:2px 9px;flex-shrink:0;white-space:nowrap}
+.seat-tag.none{color:var(--text-3);font-weight:400}
+.kind{font-size:10px;font-weight:700;border-radius:8px;padding:1px 6px;flex-shrink:0}
+.kind.g{color:var(--accent);border:1px solid var(--accent)}
+.kind.a{color:var(--accent-2);border:1px solid var(--accent-2)}
+.sel-bar{display:none;align-items:center;justify-content:center;gap:10px;padding:9px 18px;background:linear-gradient(100deg,var(--accent),var(--accent-2));color:#fff;font-size:13px;font-weight:700;flex-shrink:0}
+.sel-bar.show{display:flex}
+.sel-bar button{background:rgba(255,255,255,.22);border:none;color:#fff;border-radius:10px;padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.tcard.vip{border-color:var(--accent)}
+.tcard.att{border-color:var(--accent-2)}
+.tcard.fullt{border-color:var(--ok)}
+.t-mix{font-size:10.5px;color:var(--text-2);margin-top:2px}
+.srow{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:13px;background:var(--card);margin-bottom:7px;border:1.5px solid transparent}
+.srow.free{border-style:dashed;border-color:var(--card-border);background:none}
+.srow.target{cursor:pointer;border-color:var(--accent)}
+.srow.target:hover{background:var(--card-strong)}
+.srow.me{border-color:var(--warn)}
+.s-no{font-size:12px;font-weight:900;min-width:44px;text-align:center;color:var(--text-2)}
+.s-free{flex:1;font-size:13px;color:var(--text-3)}
+.s-act{background:none;border:1px solid var(--card-border);color:var(--text-2);font-size:11.5px;font-weight:700;border-radius:16px;padding:5px 10px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.s-act:hover{color:var(--accent);border-color:var(--accent)}
+.s-act.x{color:var(--danger);border-color:transparent}
+.m-sect{font-size:11px;color:var(--text-3);font-weight:700;margin:10px 4px 6px}
+.m-auto{margin:10px 16px 0;flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="app">
+  <div class="app-header">
+    <a class="hbtn" href="#" onclick="goHomePage();return false">🏠 홈</a>
+    <div class="title-area"><h2>좌석 사전배정</h2><div class="subtitle" id="evName"></div></div>
+    <div class="hdr-right"><button class="hbtn" id="themeBtn" onclick="toggleTheme()">🌙</button><div class="status-badge"><span class="dot" id="connDot"></span>실시간</div></div>
+  </div>
+  <div class="stats-bar" id="statsBar"></div>
+  <div class="guide-banner" id="guideBanner">
+    <span>💡</span>
+    <span><b>사용법</b> — ① 좌측에서 사람(내빈·참석자)을 고르고 ② 테이블을 누른 뒤 ③ 앉힐 좌석을 누르면 배정됩니다. <b>자리 옮기기</b>는 테이블을 열어 그 사람의 <b>[이동]</b>을 누르고 새 좌석(다른 테이블도 가능)을 누르세요. 이미 사람이 있는 좌석을 누르면 서로 자리를 바꿀 수 있습니다.</span>
+    <button class="gb-x" onclick="hideGuide()">✕</button>
+  </div>
+  <div class="sel-bar" id="selBar"><span id="selText"></span><button onclick="clearSel()">선택 취소</button></div>
+  <div class="toolbar">
+    <button class="tbtn" onclick="addTable()">＋ 테이블 추가</button>
+    <span class="legend">테두리 색: 회색 빈 테이블 / 보라 내빈 있음 / 청록 참석자만 / 초록 정원 참 / 빨강 정원 초과</span>
+  </div>
+  <div class="body">
+    <div class="left">
+      <div class="ltabs">
+        <button class="ltab active" id="lt-guest" onclick="setKind('guest')">🎖 내빈</button>
+        <button class="ltab" id="lt-attendee" onclick="setKind('attendee')">👥 참석자</button>
+      </div>
+      <div class="lfilter">
+        <button class="fchip active" id="fc-un" onclick="setFilter('un')">미배정만</button>
+        <button class="fchip" id="fc-all" onclick="setFilter('all')">전체</button>
+        <span id="listCount" style="margin-left:auto;color:var(--text-3);align-self:center"></span>
+      </div>
+      <div class="search-box"><input type="text" id="searchInput" placeholder="이름 · 소속 검색..." oninput="renderList()"></div>
+      <div class="unassigned-list" id="peopleList"><div class="loading-state"><div class="spinner"></div></div></div>
+    </div>
+    <div class="right">
+      <div class="map" id="map"><div class="loading-state"><div class="spinner"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="tableModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-head">
+      <div><h3 id="mtTitle"></h3><div class="m-sub" id="mtSub"></div></div>
+      <button class="m-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="m-auto" id="mtAuto"></div>
+    <div class="modal-body" id="mtBody"></div>
+    <div class="modal-foot" id="mtFoot"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL      = 'https://rhscvjaxnilehzteegjg.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJoc2N2amF4bmlsZWh6dGVlZ2pnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU1MTkzNTIsImV4cCI6MjEwMTA5NTM1Mn0.wppVBcrhnwqxW_4YVjSOp3aULbOul_un22ufguFpoFc';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+</script>
+<script>
+var EV=null, guests=[], attendees=[], seatRows=[], customTables=[], rtChannel=null, reloadTimer=null;
+var kind='guest', filter='un', sel=null, openTableNo=null, capacity=10, busy=false;
+
+function applyTheme(t){document.documentElement.setAttribute('data-theme',t);document.getElementById('themeBtn').textContent=t==='dark'?'🌙':'☀️';try{localStorage.setItem('theme',t);}catch(e){}}
+function toggleTheme(){applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');}
+(function(){var t='dark';try{t=localStorage.getItem('theme')||'dark';}catch(e){}applyTheme(t);})();
+function goHomePage(){location.href='index.html';}
+function hideGuide(){document.getElementById('guideBanner').style.display='none';try{localStorage.setItem('guide:assign','1');}catch(e){}}
+(function(){try{if(localStorage.getItem('guide:assign')==='1')document.getElementById('guideBanner').style.display='none';}catch(e){}})();
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function showToast(m,e){var c=document.getElementById('toastContainer'),t=document.createElement('div');t.className='toast'+(e?' error':'');t.textContent=m;c.appendChild(t);setTimeout(function(){t.remove();},3400);}
+
+/* 행사 확인 (캐시 우선) */
+async function resolveEvent(){
+  var code=new URLSearchParams(location.search).get('event');
+  if(!code){try{var s=localStorage.getItem('currentEvent');if(s)code=JSON.parse(s).code;}catch(e){}}
+  if(!code){showToast('행사가 지정되지 않았습니다',true);setTimeout(goHomePage,1400);return false;}
+  try{var c=localStorage.getItem('cache:event:'+code);if(c){EV=JSON.parse(c);paintEv();}}catch(e){}
+  try{
+    var r=await sb.from('events').select('*').eq('code',code).single();
+    if(r.error||!r.data)throw(r.error||new Error('없음'));
+    EV=r.data;try{localStorage.setItem('cache:event:'+code,JSON.stringify(EV));}catch(e){}
+    paintEv();return true;
+  }catch(e){
+    if(EV){paintEv();return true;}
+    showToast('행사를 찾을 수 없습니다: '+code,true);setTimeout(goHomePage,1600);return false;
+  }
+}
+function paintEv(){
+  document.getElementById('evName').textContent='🎪 '+EV.name;
+  var v=parseInt(EV.table_capacity);if(!isNaN(v)&&v>0)capacity=v;
+  var m=document.getElementById('map'),c=EV.layout_cols||0;
+  m.style.gridTemplateColumns=c>0?('repeat('+c+',minmax(0,1fr))'):'';
+}
+
+/* 데이터 */
+function cacheKey(){return 'cache:'+EV.code+':assign';}
+async function loadData(){
+  try{
+    var res=await Promise.all([
+      sb.from('guests').select('id,name,org,title,category,priority,status,assigned_seat,actual_seat').eq('event_id',EV.id).order('priority',{ascending:true}),
+      sb.from('attendees').select('id,seq,name,org,phone,table_no,checked_in').eq('event_id',EV.id).order('seq',{ascending:true}),
+      sb.from('seats').select('seat_no,row_label').eq('event_id',EV.id),
+      sb.from('events').select('*').eq('id',EV.id).single()
+    ]);
+    for(var i=0;i<3;i++)if(res[i].error)throw res[i].error;
+    guests=res[0].data||[];attendees=res[1].data||[];seatRows=res[2].data||[];
+    if(!res[3].error&&res[3].data){EV=res[3].data;try{localStorage.setItem('cache:event:'+EV.code,JSON.stringify(EV));}catch(e){}paintEv();}
+    try{localStorage.setItem(cacheKey(),JSON.stringify({g:guests,a:attendees,s:seatRows}));}catch(e){}
+    document.getElementById('connDot').classList.remove('off');
+    renderAll();
+  }catch(e){
+    document.getElementById('connDot').classList.add('off');
+    showToast('불러오기 실패: '+(e.message||e),true);
+  }
+}
+function loadCacheFirst(){try{var c=localStorage.getItem(cacheKey());if(c){var d=JSON.parse(c);guests=d.g||[];attendees=d.a||[];seatRows=d.s||[];renderAll();}}catch(e){}}
+function scheduleReload(){clearTimeout(reloadTimer);reloadTimer=setTimeout(loadData,200);}
+function startRT(){
+  rtChannel=sb.channel('event:'+EV.id)
+    .on('broadcast',{event:'change'},function(){scheduleReload();})
+    .subscribe(function(s){document.getElementById('connDot').classList.toggle('off',s!=='SUBSCRIBED');if(s==='SUBSCRIBED')scheduleReload();});
+}
+function announce(){if(rtChannel)rtChannel.send({type:'broadcast',event:'change',payload:{t:Date.now()}});}
+
+/* 좌석 문자열: "3-5" → 테이블 3, 좌석 5 */
+function tablePart(v){var s=String(v||'').trim();if(!s)return'';var i=s.lastIndexOf('-');return i>0?s.slice(0,i):s;}
+function seatPart(v){var s=String(v||'').trim();var i=s.lastIndexOf('-');return i>0?s.slice(i+1):'';}
+function seatOf(p){return String((p.kind==='guest'?p.assigned_seat:p.table_no)||'').trim();}
+function people(k){return (k==='guest'?guests:attendees).map(function(x){x.kind=k;return x;});}
+function allPeople(){return people('guest').concat(people('attendee'));}
+function findP(k,id){return people(k).find(function(x){return x.id===id;})||null;}
+function numSort(a,b){var na=Number(a),nb=Number(b);if(a!==''&&b!==''&&!isNaN(na)&&!isNaN(nb))return na-nb;return String(a).localeCompare(String(b),'ko',{numeric:true});}
+function tableNos(){
+  var set={};
+  allPeople().forEach(function(p){var t=tablePart(seatOf(p));if(t)set[t]=1;});
+  seatRows.forEach(function(s){var t=String(s.row_label||'').trim()||tablePart(s.seat_no);if(t)set[t]=1;});
+  customTables.forEach(function(t){set[t]=1;});
+  return Object.keys(set).sort(numSort);
+}
+function membersOf(t){return allPeople().filter(function(p){return tablePart(seatOf(p))===String(t);});}
+/* 그 테이블에 표시할 좌석 번호 목록: 1~정원 + 좌석표에 있는 번호 + 실제 쓰인 번호 */
+function seatNumsOf(t){
+  var set={};
+  for(var i=1;i<=capacity;i++)set[i]=1;
+  seatRows.forEach(function(s){if((String(s.row_label||'').trim()||tablePart(s.seat_no))===String(t)){var n=seatPart(s.seat_no);if(n)set[n]=1;}});
+  membersOf(t).forEach(function(p){var n=seatPart(seatOf(p));if(n)set[n]=1;});
+  return Object.keys(set).sort(numSort);
+}
+
+/* 렌더 */
+function renderAll(){renderStats();renderList();renderMap();renderSel();if(openTableNo!==null)renderModal(openTableNo);}
+function renderStats(){
+  var ga=guests.filter(function(g){return String(g.assigned_seat||'').trim();}).length;
+  var aa=attendees.filter(function(a){return String(a.table_no||'').trim();}).length;
+  document.getElementById('statsBar').innerHTML=
+    '<span>🎖 내빈 배정 <b style="color:var(--accent)">'+ga+'</b> / '+guests.length+'</span>'
+    +'<span>👥 참석자 배정 <b style="color:var(--accent-2)">'+aa+'</b> / '+attendees.length+'</span>'
+    +'<span>미배정 <b style="color:var(--danger)">'+((guests.length-ga)+(attendees.length-aa))+'</b></span>'
+    +'<span>테이블 <b>'+tableNos().length+'</b> · 정원 '+capacity+'명</span>';
+  document.getElementById('lt-guest').textContent='🎖 내빈 '+guests.length;
+  document.getElementById('lt-attendee').textContent='👥 참석자 '+attendees.length;
+}
+function setKind(k){kind=k;document.getElementById('lt-guest').classList.toggle('active',k==='guest');document.getElementById('lt-attendee').classList.toggle('active',k==='attendee');renderList();}
+function setFilter(f){filter=f;document.getElementById('fc-un').classList.toggle('active',f==='un');document.getElementById('fc-all').classList.toggle('active',f==='all');renderList();}
+function renderList(){
+  var q=(document.getElementById('searchInput').value||'').trim().toLowerCase();
+  var list=people(kind);
+  if(filter==='un')list=list.filter(function(p){return !seatOf(p);});
+  if(q)list=list.filter(function(p){return (p.name||'').toLowerCase().indexOf(q)>=0||(p.org||'').toLowerCase().indexOf(q)>=0;});
+  document.getElementById('listCount').textContent=list.length+'명';
+  var box=document.getElementById('peopleList');
+  if(!list.length){
+    var total=people(kind).length;
+    box.innerHTML='<div class="ua-empty">'+(q?'검색 결과 없음':(!total?'명단이 비어 있습니다.<br>[관리]에서 명단을 올려주세요.':(filter==='un'?'모두 배정되었습니다 👍<br>[전체]를 누르면 배정된 사람도 보여요.':'명단이 없습니다')))+'</div>';return;
+  }
+  box.innerHTML=list.map(function(p){
+    var on=sel&&sel.kind===p.kind&&sel.id===p.id;
+    var meta=[p.org,p.kind==='guest'?p.title:''].filter(Boolean).join(' ');
+    var st=seatOf(p);
+    return '<div class="ua-item '+(on?'selected':'')+'" onclick="pick(\''+p.kind+'\','+p.id+')"><div class="ua-main"><div class="ua-name">'+esc(p.name)+'</div><div class="ua-meta">'+esc(meta)+'</div></div>'
+      +'<span class="seat-tag '+(st?'':'none')+'">'+(st?esc(st):'미배정')+'</span></div>';
+  }).join('');
+}
+var tableIdx=[];
+function renderMap(){
+  var nos=tableNos(),map=document.getElementById('map');
+  if(!nos.length){map.innerHTML='<div class="map-empty"><div class="me-icon">🪑</div>아직 테이블이 없습니다.<br>[관리 → 좌석]에서 좌석을 생성하거나<br>상단 "＋ 테이블 추가"로 만드세요.</div>';return;}
+  tableIdx=[];
+  map.innerHTML=nos.map(function(t){
+    var mem=membersOf(t),g=mem.filter(function(p){return p.kind==='guest';}).length,a=mem.length-g;
+    var cls='empty';
+    if(mem.length){cls=g?'vip':'att';if(mem.length>=capacity)cls='fullt';if(mem.length>capacity)cls='over';}
+    return '<div class="tcard '+cls+' '+(sel?'target':'')+'" onclick="openModal('+tableIdx.push(t)+')">'
+      +'<div class="t-no">'+esc(t)+'</div><div class="t-cap">'+mem.length+'/'+capacity+'</div>'
+      +(mem.length?'<div class="t-mix">'+(g?'내빈 '+g:'')+(g&&a?' · ':'')+(a?'참석 '+a:'')+'</div>':'')+'</div>';
+  }).join('');
+}
+function renderSel(){
+  var bar=document.getElementById('selBar');
+  var p=sel?findP(sel.kind,sel.id):null;
+  if(!p){sel=null;bar.classList.remove('show');return;}
+  var st=seatOf(p);
+  document.getElementById('selText').textContent='▶ '+p.name+' ('+(p.kind==='guest'?'내빈':'참석자')+(st?' · 현재 '+st:' · 미배정')+') — 테이블을 눌러 좌석을 고르세요';
+  bar.classList.add('show');
+}
+function pick(k,id){sel=(sel&&sel.kind===k&&sel.id===id)?null:{kind:k,id:id};renderAll();}
+function clearSel(){sel=null;renderAll();}
+
+/* 테이블 모달 */
+function openModal(n){var t=tableIdx[n-1];if(t===undefined)return;openTableNo=t;renderModal(t);document.getElementById('tableModal').classList.add('show');}
+function closeModal(){openTableNo=null;document.getElementById('tableModal').classList.remove('show');}
+function personRow(p,seatLabel,cls,rowClick){
+  var meta=[p.org,p.kind==='guest'?p.title:''].filter(Boolean).join(' ');
+  var seated=p.kind==='guest'&&p.status==='착석'?' · 착석 중'+(p.actual_seat&&p.actual_seat!==seatOf(p)?'('+p.actual_seat+')':''):(p.kind==='attendee'&&p.checked_in?' · 체크인됨':'');
+  return '<div class="srow '+cls+'"'+(rowClick?' onclick="'+rowClick+'"':'')+'><span class="s-no">'+esc(seatLabel)+'</span>'
+    +'<span class="kind '+(p.kind==='guest'?'g':'a')+'">'+(p.kind==='guest'?'내빈':'참석')+'</span>'
+    +'<div class="mm-left"><div class="mm-name">'+esc(p.name)+'</div><div class="mm-meta">'+esc(meta+seated)+'</div></div>'
+    +'<button class="s-act" onclick="event.stopPropagation();pick(\''+p.kind+'\','+p.id+')">'+(sel&&sel.kind===p.kind&&sel.id===p.id?'선택됨':'이동')+'</button>'
+    +'<button class="s-act x" onclick="event.stopPropagation();unassign(\''+p.kind+'\','+p.id+')">해제</button></div>';
+}
+var seatIdx=[];
+function renderModal(t){
+  var mem=membersOf(t),g=mem.filter(function(p){return p.kind==='guest';}).length;
+  document.getElementById('mtTitle').textContent=/^\d+$/.test(String(t))?t+'번 테이블':t+' 테이블';
+  document.getElementById('mtSub').textContent='배정 '+mem.length+'/'+capacity+'명 (내빈 '+g+' · 참석자 '+(mem.length-g)+')';
+  var selP=sel?findP(sel.kind,sel.id):null;
+  var bySeat={},loose=[];
+  mem.forEach(function(p){var n=seatPart(seatOf(p));if(n&&!bySeat[n])bySeat[n]=p;else loose.push(p);});
+  seatIdx=[];
+  var html=seatNumsOf(t).map(function(n){
+    var label=t+'-'+n,p=bySeat[n];
+    var idx=seatIdx.push(label);
+    if(p){
+      var isMe=selP&&selP.kind===p.kind&&selP.id===p.id;
+      return personRow(p,label,isMe?'me':(selP?'target':''),(selP&&!isMe)?'seatClick('+idx+')':'');
+    }
+    return '<div class="srow free '+(selP?'target':'')+'"'+(selP?' onclick="seatClick('+idx+')"':'')+'><span class="s-no">'+esc(label)+'</span><span class="s-free">'+(selP?'여기에 배정':'빈 좌석')+'</span></div>';
+  }).join('');
+  if(loose.length)html+='<div class="m-sect">좌석 번호 미정 (테이블만 지정됨 · 번호가 겹침)</div>'+loose.map(function(p){return personRow(p,seatOf(p),'', '');}).join('');
+  document.getElementById('mtBody').innerHTML=html;
+  document.getElementById('mtAuto').innerHTML=selP?'<button class="tbtn" style="width:100%" onclick="placeAuto()">'+esc(selP.name)+' 님을 이 테이블 빈자리에 자동 배정</button>':'';
+  document.getElementById('mtFoot').textContent=selP
+    ?'▶ '+selP.name+' 님을 앉힐 좌석을 누르세요 · 사람이 있는 좌석을 누르면 서로 자리 바꿈'
+    :'[이동]을 누른 뒤 새 좌석을 누르면 옮겨집니다 (창을 닫고 다른 테이블을 열어도 됩니다)';
+}
+function seatClick(i){var seat=seatIdx[i-1];if(!seat||!sel)return;place(sel.kind,sel.id,seat,false);}
+function placeAuto(){if(sel&&openTableNo!==null)place(sel.kind,sel.id,String(openTableNo),false);}
+
+/* 배정 · 이동 · 맞바꾸기 · 해제 — 서버 함수(place_seat)가 한 번에 처리 */
+async function place(k,id,seat,swap){
+  if(busy)return;busy=true;
+  try{
+    var r=await sb.rpc('place_seat',{p_event:EV.id,p_kind:k,p_id:id,p_seat:seat,p_swap:!!swap});
+    if(r.error){
+      var msg=String(r.error.message||r.error);
+      showToast(/place_seat|schema cache|PGRST202|404/i.test(msg+(r.error.code||''))?'Supabase에서 upgrade_v2_1.sql을 먼저 실행해주세요 (좌석 배정 기능 설치)':'배정 실패: '+msg,true);
+      return;
+    }
+    var d=r.data||{};
+    if(d.success===false&&d.occupied){
+      busy=false;
+      if(confirm(d.seat+' 좌석에는 '+d.occupant+' 님('+(d.occupant_kind==='guest'?'내빈':'참석자')+')이 배정되어 있습니다.\n\n서로 자리를 바꿀까요?'))return await place(k,id,seat,true);
+      return;
+    }
+    if(d.success===false){showToast(d.message||'배정하지 못했습니다',true);return;}
+    showToast(d.message||'완료');
+    sel=null;
+    announce();await loadData();
+  }catch(e){showToast('배정 실패: '+(e.message||e),true);}
+  finally{busy=false;}
+}
+function unassign(k,id){
+  var p=findP(k,id);if(!p)return;
+  if(!confirm(p.name+' 님의 좌석 배정('+seatOf(p)+')을 해제할까요?'))return;
+  place(k,id,'',false);
+}
+function addTable(){
+  var t=prompt('추가할 테이블 번호를 입력하세요 (예: 34, A)');
+  if(t===null)return;t=String(t).trim();if(!t)return;
+  if(t.indexOf('-')>=0){showToast('테이블 번호에는 "-"를 쓸 수 없습니다',true);return;}
+  if(customTables.indexOf(t)<0)customTables.push(t);
+  renderMap();
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(openTableNo!==null)closeModal();else if(sel)clearSel();}});
+
+(async function(){
+  var ok=await resolveEvent();if(!ok)return;
+  startRT();loadCacheFirst();loadData();
+  setInterval(function(){if(!document.hidden&&!busy)loadData();},30000);
+  window.addEventListener('online',loadData);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)loadData();});
+})();
+</script>
+</body>
+</html>

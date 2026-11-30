@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>행사 운영 시스템</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ═══ 테마 변수 ═══ */
+:root, [data-theme="dark"]{
+  --bg:#0b0d14; --card:rgba(255,255,255,.055); --card-strong:rgba(255,255,255,.09);
+  --card-border:rgba(255,255,255,.11); --text:#f2f3f7; --text-2:#9aa0b0; --text-3:#5d6373;
+  --accent:#8b7cf6; --accent-2:#5ec8d8; --ok:#4ade80; --warn:#fbbf24; --danger:#f87171;
+  --input:rgba(255,255,255,.07);
+  --mesh:
+    radial-gradient(560px 420px at 12% 8%, rgba(124,92,246,.34), transparent 62%),
+    radial-gradient(620px 480px at 88% 14%, rgba(38,166,196,.26), transparent 60%),
+    radial-gradient(700px 560px at 78% 92%, rgba(216,74,140,.20), transparent 62%),
+    radial-gradient(520px 420px at 8% 88%, rgba(52,120,240,.20), transparent 60%);
+  --shadow:0 10px 40px rgba(0,0,0,.4);
+}
+[data-theme="light"]{
+  --bg:#f4f5fa; --card:rgba(255,255,255,.62); --card-strong:rgba(255,255,255,.85);
+  --card-border:rgba(120,120,160,.16); --text:#1c2030; --text-2:#5a6072; --text-3:#9aa0b2;
+  --accent:#6c5ce7; --accent-2:#0d9bb5; --ok:#16a34a; --warn:#d97706; --danger:#dc2626;
+  --input:rgba(255,255,255,.8);
+  --mesh:
+    radial-gradient(560px 420px at 12% 8%, rgba(150,120,255,.30), transparent 62%),
+    radial-gradient(620px 480px at 88% 14%, rgba(80,200,225,.28), transparent 60%),
+    radial-gradient(700px 560px at 78% 92%, rgba(255,140,190,.24), transparent 62%),
+    radial-gradient(520px 420px at 8% 88%, rgba(110,160,255,.24), transparent 60%);
+  --shadow:0 10px 34px rgba(90,90,140,.14);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-events:none;z-index:0}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:var(--text-3);border-radius:4px}
+.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:30px 20px 90px}
+
+/* 헤더 */
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+.logo{font-size:14px;font-weight:700;letter-spacing:.5px;color:var(--text-2)}
+.theme-btn{width:42px;height:42px;border-radius:14px;border:1px solid var(--card-border);background:var(--card);backdrop-filter:blur(16px);color:var(--text);font-size:18px;cursor:pointer;transition:.2s}
+.theme-btn:hover{background:var(--card-strong)}
+.hero{text-align:center;margin-bottom:30px}
+.hero h1{font-size:30px;font-weight:900;letter-spacing:-.5px}
+.hero h1 .grad{background:linear-gradient(100deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:14px;color:var(--text-2);margin-top:8px;line-height:1.6}
+
+/* 카드 공통 */
+.card{background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--card-border);border-radius:22px;padding:22px 24px;margin-bottom:18px;box-shadow:var(--shadow)}
+.card h2{font-size:16px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.card .sub{font-size:13px;color:var(--text-2);line-height:1.6;margin-bottom:16px}
+.btn{padding:11px 20px;font-size:14px;font-weight:700;border-radius:14px;border:none;cursor:pointer;font-family:inherit;transition:.18s;display:inline-flex;align-items:center;gap:7px}
+.btn:active{transform:scale(.97)}
+.btn-grad{background:linear-gradient(100deg,var(--accent),var(--accent-2));color:#fff}
+.btn-grad:hover{filter:brightness(1.08)}
+.btn-soft{background:var(--card-strong);color:var(--text);border:1px solid var(--card-border)}
+.btn-soft:hover{border-color:var(--accent)}
+
+/* 행사 목록 */
+.ev-list{display:flex;flex-direction:column;gap:10px}
+.ev-item{display:flex;align-items:center;gap:14px;padding:15px 18px;border-radius:16px;background:var(--card-strong);border:1.5px solid transparent;cursor:pointer;transition:.18s}
+.ev-item:hover{border-color:var(--card-border)}
+.ev-item.selected{border-color:var(--accent);background:linear-gradient(100deg,rgba(139,124,246,.14),rgba(94,200,216,.10))}
+.ev-dot{width:11px;height:11px;border-radius:50%;background:linear-gradient(100deg,var(--accent),var(--accent-2));flex-shrink:0}
+.ev-name{font-size:16px;font-weight:700}
+.ev-meta{font-size:12px;color:var(--text-2);margin-top:2px}
+.ev-code{margin-left:auto;font-size:11px;color:var(--text-3);font-family:monospace;letter-spacing:.5px;flex-shrink:0}
+.ev-empty{text-align:center;color:var(--text-2);font-size:13px;padding:22px;line-height:1.7}
+.list-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.list-head h2{margin:0}
+
+/* 화면 링크 패널 */
+#screenPanel{display:none}
+#screenPanel.show{display:block}
+.scr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.scr-card{background:var(--card-strong);border:1px solid var(--card-border);border-radius:16px;padding:16px 16px 14px;transition:.18s}
+.scr-card:hover{border-color:var(--accent)}
+.scr-ico{font-size:24px;margin-bottom:8px}
+.scr-name{font-size:15px;font-weight:700;margin-bottom:3px}
+.scr-desc{font-size:11.5px;color:var(--text-2);line-height:1.5;margin-bottom:12px;min-height:34px}
+.scr-btns{display:flex;gap:7px}
+.scr-btns .btn{padding:8px 13px;font-size:12.5px;border-radius:11px;flex:1;justify-content:center}
+
+/* 가이드 */
+.guide-steps{display:flex;flex-direction:column;gap:12px}
+.g-step{display:flex;gap:13px;align-items:flex-start}
+.g-num{width:26px;height:26px;border-radius:50%;background:linear-gradient(100deg,var(--accent),var(--accent-2));color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.g-body b{font-size:14px}
+.g-body p{font-size:12.5px;color:var(--text-2);line-height:1.55;margin-top:2px}
+.guide-toggle{background:none;border:none;color:var(--text-3);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline}
+
+/* 모달 */
+.overlay{display:none;position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.5);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px}
+.overlay.show{display:flex}
+.modal{background:var(--card-strong);backdrop-filter:blur(28px);border:1px solid var(--card-border);border-radius:22px;padding:26px 26px 22px;width:100%;max-width:420px;box-shadow:var(--shadow)}
+.modal h3{font-size:18px;font-weight:700;margin-bottom:18px}
+.f-row{margin-bottom:13px}
+.f-row label{display:block;font-size:12px;color:var(--text-2);margin-bottom:6px}
+.f-row input{width:100%;padding:12px 14px;border-radius:13px;border:1px solid var(--card-border);background:var(--input);color:var(--text);font-size:15px;font-family:inherit;outline:none;transition:.18s}
+.f-row input:focus{border-color:var(--accent)}
+.m-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.m-err{font-size:12.5px;color:var(--danger);margin-top:10px;display:none}
+.m-err.show{display:block}
+
+.conn{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text-3);justify-content:center;margin-top:8px}
+.conn .dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.conn .dot.off{background:var(--danger)}
+.toast-container{position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{padding:12px 20px;background:var(--card-strong);backdrop-filter:blur(20px);border:1px solid var(--card-border);border-radius:14px;color:var(--text);font-size:14px;box-shadow:var(--shadow);animation:tin .3s ease;max-width:320px}
+.toast.error{border-color:var(--danger)}
+@keyframes tin{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+</style>
+</head>
+<body>
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="wrap">
+  <div class="top">
+    <span class="logo">EVENT OPS</span>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="다크/라이트 전환">🌙</button>
+  </div>
+
+  <div class="hero">
+    <h1>행사 운영 <span class="grad">시스템</span></h1>
+    <p>내빈 의전부터 참석자 체크인·명찰 인쇄까지, 여러 행사를 한곳에서.</p>
+    <div class="conn"><span class="dot" id="connDot"></span><span id="connText">연결 확인 중...</span></div>
+  </div>
+
+  <!-- 첫 이용 가이드 -->
+  <div class="card" id="guideCard">
+    <h2>👋 처음이신가요? 이렇게 진행하세요</h2>
+    <div class="sub">한 번 익히면 어떤 행사든 같은 순서입니다.</div>
+    <div class="guide-steps">
+      <div class="g-step"><div class="g-num">1</div><div class="g-body"><b>행사 만들기</b><p>아래에서 행사를 만들면 고유 코드가 발급됩니다. 관리 암호가 필요해요. (초기 암호 1234)</p></div></div>
+      <div class="g-step"><div class="g-num">2</div><div class="g-body"><b>명단 올리기 · 좌석 배정</b><p>행사를 선택하고 [관리]에서 내빈·참석자 엑셀을 올린 뒤, [좌석 사전배정]에서 자리를 정합니다. (엑셀의 지정좌석·좌석배정 칸에 미리 적어 올려도 됩니다)</p></div></div>
+      <div class="g-step"><div class="g-num">3</div><div class="g-body"><b>단말 배치</b><p>화면별 [링크 복사]로 주소를 각 단말(접수대 노트북·태블릿)에 열어두면 그 행사에 고정됩니다.</p></div></div>
+      <div class="g-step"><div class="g-num">4</div><div class="g-body"><b>행사 당일</b><p>접수대에서 이름·기관명으로 검색해 체크인 → 좌석 자동 배정 + 명찰 인쇄. 모든 화면이 실시간으로 함께 움직입니다.</p></div></div>
+    </div>
+    <div style="text-align:right;margin-top:14px"><button class="guide-toggle" onclick="hideGuide()">다시 보지 않기</button></div>
+  </div>
+
+  <!-- 행사 목록 -->
+  <div class="card">
+    <div class="list-head">
+      <h2>📅 행사 선택</h2>
+      <button class="btn btn-grad" onclick="openCreate()">＋ 새 행사</button>
+    </div>
+    <div class="ev-list" id="evList"><div class="ev-empty">불러오는 중...</div></div>
+    <div id="connHelp" style="display:none;margin-top:14px;padding:14px 16px;border-radius:14px;border:1px solid var(--danger);background:var(--card-strong);font-size:12.5px;line-height:1.75;color:var(--text-2)">
+      <b style="color:var(--text)">서버에 연결하지 못했습니다.</b> <span id="connCount"></span><br>
+      ① 이 기기의 인터넷(와이파이) 연결을 확인하세요.<br>
+      ② 며칠간 쓰지 않았다면 Supabase 무료 프로젝트가 <b>일시정지</b>됐을 수 있습니다 — supabase.com 대시보드에서 프로젝트를 열고 <b>Restore</b>를 누른 뒤 1~2분 기다려주세요.<br>
+      ③ 광고 차단 확장 프로그램이 켜져 있다면 잠시 꺼보세요.
+      <div style="margin-top:10px"><button class="btn btn-grad" onclick="loadEvents()">다시 시도</button></div>
+    </div>
+    <label style="display:flex;align-items:center;gap:7px;margin-top:12px;font-size:12px;color:var(--text-3);cursor:pointer;width:fit-content"><input type="checkbox" id="showArchived" onchange="loadEvents()" style="accent-color:var(--accent)"> 보관된 행사도 보기</label>
+  </div>
+
+  <!-- 선택된 행사의 화면들 -->
+  <div class="card" id="screenPanel">
+    <h2 id="spTitle">🎪 행사</h2>
+    <div class="sub" id="spSub">아래 화면을 열거나, 링크를 복사해 각 단말에 고정하세요.</div>
+    <div id="spStats" style="display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 16px"></div>
+    <div class="scr-grid">
+      <div class="scr-card"><div class="scr-ico">🎖</div><div class="scr-name">내빈 의전</div><div class="scr-desc">접수대 · 주요 내빈 접수대 · 좌석안내 · 사회자석</div><div class="scr-btns"><button class="btn btn-grad" onclick="go('protocol')">열기</button><button class="btn btn-soft" onclick="copyLink('protocol')">링크 복사</button></div></div>
+      <div class="scr-card"><div class="scr-ico">📍</div><div class="scr-name">좌석 사전배정</div><div class="scr-desc">행사 전 · 내빈·참석자 좌석 지정, 자리 이동·맞바꾸기</div><div class="scr-btns"><button class="btn btn-grad" onclick="go('assign')">열기</button><button class="btn btn-soft" onclick="copyLink('assign')">링크 복사</button></div></div>
+      <div class="scr-card"><div class="scr-ico">🪑</div><div class="scr-name">참석자 접수 · 배치</div><div class="scr-desc">접수대용 · 검색 체크인(개인·단체) · 명찰 인쇄 · 테이블 배치</div><div class="scr-btns"><button class="btn btn-grad" onclick="go('seating')">열기</button><button class="btn btn-soft" onclick="copyLink('seating')">링크 복사</button></div></div>
+      <div class="scr-card"><div class="scr-ico">🗺️</div><div class="scr-name">배치 조감도</div><div class="scr-desc">무대·테이블 전체 현황 · 모니터링용 실시간 화면</div><div class="scr-btns"><button class="btn btn-grad" onclick="go('overview')">열기</button><button class="btn btn-soft" onclick="copyLink('overview')">링크 복사</button></div></div>
+      <div class="scr-card"><div class="scr-ico">📝</div><div class="scr-name">운영 계획</div><div class="scr-desc">업무분장 · 시나리오(큐시트) 작성·공유·인쇄</div><div class="scr-btns"><button class="btn btn-grad" onclick="go('plan')">열기</button><button class="btn btn-soft" onclick="copyLink('plan')">링크 복사</button></div></div>
+      <div class="scr-card"><div class="scr-ico">⚙️</div><div class="scr-name">관리</div><div class="scr-desc">명단 올리기/내리기 · 좌석 생성 · 행사 설정 · 암호 변경</div><div class="scr-btns"><button class="btn btn-grad" onclick="go('admin')">열기</button><button class="btn btn-soft" onclick="copyLink('admin')">링크 복사</button></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 행사 생성 모달 -->
+<div class="overlay" id="createOverlay">
+  <div class="modal">
+    <h3>＋ 새 행사 만들기</h3>
+    <div class="f-row"><label>행사명 *</label><input id="cName" placeholder="예: 2026 사회복지사의 밤"></div>
+    <div class="f-row"><label>날짜</label><input id="cDate" placeholder="예: 2026.12.4(금)"></div>
+    <div class="f-row"><label>장소</label><input id="cVenue" placeholder="예: ○○컨벤션"></div>
+    <div class="f-row"><label>명찰 상단 문구</label><input id="cBadge" placeholder="예: 서울특별시사회복지사협회"></div>
+    <div class="f-row"><label>관리 암호 *</label><input id="cPw" type="password" placeholder="관리 암호"></div>
+    <div class="m-err" id="cErr"></div>
+    <div class="m-btns">
+      <button class="btn btn-soft" onclick="closeCreate()">취소</button>
+      <button class="btn btn-grad" id="cSubmit" onclick="submitCreate()">만들기</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL      = 'https://rhscvjaxnilehzteegjg.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJoc2N2amF4bmlsZWh6dGVlZ2pnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU1MTkzNTIsImV4cCI6MjEwMTA5NTM1Mn0.wppVBcrhnwqxW_4YVjSOp3aULbOul_un22ufguFpoFc';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+</script>
+<script>
+var events=[], selectedEvent=null;
+
+/* ── 테마 ── */
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  document.getElementById('themeBtn').textContent = t==='dark'?'🌙':'☀️';
+  try{localStorage.setItem('theme',t);}catch(e){}
+}
+function toggleTheme(){
+  var cur=document.documentElement.getAttribute('data-theme');
+  applyTheme(cur==='dark'?'light':'dark');
+}
+(function(){ var t='dark'; try{t=localStorage.getItem('theme')||'dark';}catch(e){} applyTheme(t); })();
+
+/* ── 가이드 ── */
+(function(){ try{ if(localStorage.getItem('guideHidden')==='1') document.getElementById('guideCard').style.display='none'; }catch(e){} })();
+function hideGuide(){ document.getElementById('guideCard').style.display='none'; try{localStorage.setItem('guideHidden','1');}catch(e){} }
+
+/* ── 행사 목록 (캐시 우선 → 네트워크) ── */
+function renderEvents(){
+  var box=document.getElementById('evList');
+  if(!events.length){ box.innerHTML='<div class="ev-empty">아직 행사가 없습니다.<br>[＋ 새 행사]로 첫 행사를 만들어보세요.</div>'; return; }
+  box.innerHTML=events.map(function(e){
+    var sel=selectedEvent&&selectedEvent.id===e.id?'selected':'';
+    var meta=[e.event_date,e.venue].filter(Boolean).join(' · ');
+    return '<div class="ev-item '+sel+'" onclick="selectEvent('+e.id+')">'
+      +'<span class="ev-dot"></span><div><div class="ev-name">'+esc(e.name)+'</div>'
+      +(meta?'<div class="ev-meta">'+esc(meta)+'</div>':'')+'</div>'
+      +(e.archived?'<span style="margin-left:auto;font-size:10.5px;color:var(--text-3);border:1px solid var(--card-border);border-radius:10px;padding:1px 8px;flex-shrink:0">보관됨</span>':'')
+      +'<span class="ev-code"'+(e.archived?' style="margin-left:8px"':'')+'>'+esc(e.code)+'</span></div>';
+  }).join('');
+}
+var retryTimer=null, retryCount=0;
+async function loadEvents(){
+  clearTimeout(retryTimer);
+  var withArchived=document.getElementById('showArchived').checked;
+  if(!events.length){ try{ var c=localStorage.getItem('cache:events'); if(c){ events=JSON.parse(c); renderEvents(); } }catch(e){} }
+  try{
+    var q=sb.from('events').select('*');
+    if(!withArchived) q=q.eq('archived',false);
+    var r=await q.order('created_at',{ascending:false});
+    if(r.error) throw r.error;
+    events=r.data||[];
+    if(!withArchived){ try{localStorage.setItem('cache:events',JSON.stringify(events));}catch(e){} }
+    retryCount=0;
+    document.getElementById('connDot').classList.remove('off');
+    document.getElementById('connText').textContent='서버 연결 정상';
+    document.getElementById('connHelp').style.display='none';
+    renderEvents();
+    restoreSelection();
+  }catch(e){
+    /* 연결 실패: 저장된 목록으로 계속 쓰게 하고, 원인 안내 + 자동 재시도 */
+    retryCount++;
+    document.getElementById('connDot').classList.add('off');
+    document.getElementById('connText').textContent=events.length?'오프라인 — 저장된 목록 표시 중':'서버 연결 안 됨';
+    document.getElementById('connHelp').style.display='block';
+    document.getElementById('connCount').textContent='10초마다 자동으로 다시 시도합니다 ('+retryCount+'회째).';
+    if(events.length){ renderEvents(); restoreSelection(); }
+    else document.getElementById('evList').innerHTML='<div class="ev-empty">행사 목록을 불러오지 못했습니다.</div>';
+    retryTimer=setTimeout(loadEvents,10000);
+  }
+}
+window.addEventListener('online',function(){loadEvents();});
+
+/* ── 선택한 행사의 현황 요약 ── */
+async function loadSummary(){
+  var box=document.getElementById('spStats');
+  if(!selectedEvent){box.innerHTML='';return;}
+  var id=selectedEvent.id;
+  function cnt(table,fn){var q=sb.from(table).select('*',{count:'exact',head:true}).eq('event_id',id);return fn?fn(q):q;}
+  try{
+    var res=await Promise.all([
+      cnt('guests'),
+      cnt('guests',function(q){return q.in('status',['입장','착석']);}),
+      cnt('attendees'),
+      cnt('attendees',function(q){return q.eq('checked_in',true);}),
+      cnt('seats')
+    ]);
+    if(!selectedEvent||selectedEvent.id!==id)return;
+    if(res.some(function(x){return x.error;})){box.innerHTML='';return;}
+    function chip(label,val){return '<span style="font-size:12px;color:var(--text-2);background:var(--card-strong);border:1px solid var(--card-border);border-radius:20px;padding:5px 12px">'+label+' <b style="color:var(--text)">'+val+'</b></span>';}
+    var g=res[0].count||0,ge=res[1].count||0,a=res[2].count||0,ac=res[3].count||0,s=res[4].count||0;
+    box.innerHTML=chip('🎖 내빈 도착',ge+' / '+g)+chip('✅ 참석자 체크인',ac+' / '+a)+chip('💺 좌석',s+'석')
+      +((g+a)===0?'<span style="font-size:12px;color:var(--warn);padding:5px 4px">명단이 아직 없습니다 — [관리]에서 올려주세요</span>':'');
+  }catch(e){box.innerHTML='';}
+}
+function restoreSelection(){
+  try{
+    var s=localStorage.getItem('currentEvent'); if(!s) return;
+    var saved=JSON.parse(s);
+    var found=events.find(function(e){return e.id===saved.id;});
+    if(found) selectEvent(found.id, true);
+  }catch(e){}
+}
+function selectEvent(id, silent){
+  selectedEvent=events.find(function(e){return e.id===id;})||null;
+  if(!selectedEvent) return;
+  try{localStorage.setItem('currentEvent',JSON.stringify(selectedEvent));}catch(e){}
+  renderEvents();
+  var p=document.getElementById('screenPanel');
+  p.classList.add('show');
+  document.getElementById('spTitle').textContent='🎪 '+selectedEvent.name;
+  var meta=[selectedEvent.event_date,selectedEvent.venue].filter(Boolean).join(' · ');
+  document.getElementById('spSub').textContent=(meta?meta+' — ':'')+'아래 화면을 열거나, 링크를 복사해 각 단말에 고정하세요.';
+  if(!silent) p.scrollIntoView({behavior:'smooth',block:'nearest'});
+  loadSummary();
+}
+
+/* ── 화면 이동 / 링크 복사 (고정형 URL) ── */
+function screenUrl(name){
+  return name+'.html?event='+encodeURIComponent(selectedEvent.code);
+}
+function go(name){
+  if(!selectedEvent){showToast('먼저 행사를 선택하세요',true);return;}
+  location.href=screenUrl(name);
+}
+function copyLink(name){
+  if(!selectedEvent){showToast('먼저 행사를 선택하세요',true);return;}
+  var full=location.origin+location.pathname.replace(/[^\/]*$/,'')+screenUrl(name);
+  navigator.clipboard.writeText(full).then(function(){
+    showToast('링크 복사됨 — 단말 브라우저에 붙여넣으세요');
+  }).catch(function(){
+    prompt('아래 링크를 복사하세요', full);
+  });
+}
+
+/* ── 행사 생성 ── */
+function openCreate(){ document.getElementById('createOverlay').classList.add('show'); document.getElementById('cName').focus(); }
+function closeCreate(){
+  document.getElementById('createOverlay').classList.remove('show');
+  ['cName','cDate','cVenue','cBadge','cPw'].forEach(function(i){document.getElementById(i).value='';});
+  document.getElementById('cErr').classList.remove('show');
+}
+async function submitCreate(){
+  var name=document.getElementById('cName').value.trim();
+  var pw=document.getElementById('cPw').value;
+  var err=document.getElementById('cErr');
+  if(!name){ err.textContent='행사명을 입력해주세요'; err.classList.add('show'); return; }
+  if(!pw){ err.textContent='관리 암호를 입력해주세요'; err.classList.add('show'); return; }
+  var btn=document.getElementById('cSubmit'); btn.disabled=true; btn.textContent='만드는 중...';
+  try{
+    var r=await sb.rpc('create_event',{
+      p_password:pw, p_name:name,
+      p_date:document.getElementById('cDate').value.trim(),
+      p_venue:document.getElementById('cVenue').value.trim(),
+      p_badge_top:document.getElementById('cBadge').value.trim()
+    });
+    if(r.error) throw r.error;
+    if(!r.data.success){ err.textContent=r.data.message; err.classList.add('show'); return; }
+    showToast('행사 생성 완료 (코드: '+r.data.code+')');
+    closeCreate();
+    await loadEvents();
+    selectEvent(r.data.id);
+  }catch(e){
+    err.textContent='오류: '+(e.message||e); err.classList.add('show');
+  }finally{ btn.disabled=false; btn.textContent='만들기'; }
+}
+
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function showToast(m,e){var c=document.getElementById('toastContainer'),t=document.createElement('div');t.className='toast'+(e?' error':'');t.textContent=m;c.appendChild(t);setTimeout(function(){t.remove();},3200);}
+
+loadEvents();
+</script>
+</body>
+</html>

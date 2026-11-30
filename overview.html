@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>배치 조감도</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root, [data-theme="dark"]{
+  --bg:#0b0d14; --card:rgba(255,255,255,.055); --card-strong:rgba(255,255,255,.09);
+  --card-border:rgba(255,255,255,.11); --text:#f2f3f7; --text-2:#9aa0b0; --text-3:#5d6373;
+  --accent:#8b7cf6; --accent-2:#5ec8d8; --ok:#4ade80; --warn:#fbbf24; --danger:#f87171;
+  --mesh:
+    radial-gradient(560px 420px at 12% 8%, rgba(124,92,246,.30), transparent 62%),
+    radial-gradient(620px 480px at 88% 14%, rgba(38,166,196,.22), transparent 60%),
+    radial-gradient(700px 560px at 78% 92%, rgba(216,74,140,.16), transparent 62%),
+    radial-gradient(520px 420px at 8% 88%, rgba(52,120,240,.16), transparent 60%);
+  --shadow:0 10px 40px rgba(0,0,0,.4);
+}
+[data-theme="light"]{
+  --bg:#f4f5fa; --card:rgba(255,255,255,.62); --card-strong:rgba(255,255,255,.88);
+  --card-border:rgba(120,120,160,.16); --text:#1c2030; --text-2:#5a6072; --text-3:#9aa0b2;
+  --accent:#6c5ce7; --accent-2:#0d9bb5; --ok:#16a34a; --warn:#d97706; --danger:#dc2626;
+  --mesh:
+    radial-gradient(560px 420px at 12% 8%, rgba(150,120,255,.26), transparent 62%),
+    radial-gradient(620px 480px at 88% 14%, rgba(80,200,225,.24), transparent 60%),
+    radial-gradient(700px 560px at 78% 92%, rgba(255,140,190,.20), transparent 62%),
+    radial-gradient(520px 420px at 8% 88%, rgba(110,160,255,.20), transparent 60%);
+  --shadow:0 10px 34px rgba(90,90,140,.14);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;width:100%}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);overflow:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;flex-shrink:0;gap:12px}
+.hbtn{background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--card-border);color:var(--text-2);font-size:13px;padding:8px 14px;border-radius:12px;cursor:pointer;font-family:inherit;text-decoration:none;transition:.2s;white-space:nowrap}
+.hbtn:hover{color:var(--accent);border-color:var(--accent)}
+.hdr-mid{text-align:center;min-width:0}
+.hdr-mid h1{font-size:20px;font-weight:900;white-space:nowrap}
+.hdr-mid h1 .grad{background:linear-gradient(100deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hdr-mid .ev{font-size:12px;color:var(--text-2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr-right{display:flex;gap:8px;align-items:center}
+.live{font-size:11px;color:var(--text-3);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.live .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pulse 2s infinite}
+.live .dot.off{background:var(--danger);animation:none}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.stats{display:flex;gap:22px;justify-content:center;padding:6px 20px 12px;flex-shrink:0;flex-wrap:wrap}
+.st{text-align:center}
+.st .n{font-size:26px;font-weight:900;line-height:1.1}
+.st .l{font-size:11px;color:var(--text-3);margin-top:2px}
+.stage{margin:0 auto 4px;width:min(560px,72%);flex-shrink:0;text-align:center;padding:13px;border-radius:14px;background:linear-gradient(100deg,rgba(139,124,246,.25),rgba(94,200,216,.25));border:1px solid var(--card-border);font-size:14px;font-weight:700;letter-spacing:8px;color:var(--text)}
+.hall{flex:1;overflow-y:auto;padding:20px 28px 34px;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:16px;align-content:start}
+.tb{aspect-ratio:1;border-radius:50%;background:var(--card);backdrop-filter:blur(10px);border:3.5px solid var(--card-border);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;transition:border-color .3s, box-shadow .3s}
+.tb .no{font-size:26px;font-weight:900;line-height:1.1}
+.tb .cnt{font-size:14px;margin-top:3px;font-weight:700}
+.tb .cap{font-size:10.5px;color:var(--text-3);margin-top:1px}
+.tb.empty .no{color:var(--text-3)}
+.tb.empty .cnt{color:var(--text-3)}
+.tb.assigned{border-color:var(--accent)}
+.tb.assigned .cnt{color:var(--accent)}
+.tb.partial{border-color:var(--warn);box-shadow:0 0 14px rgba(251,191,36,.18)}
+.tb.partial .cnt{color:var(--warn)}
+.tb.full{border-color:var(--ok);box-shadow:0 0 16px rgba(74,222,128,.22)}
+.tb.full .cnt{color:var(--ok)}
+.legend{display:flex;gap:16px;justify-content:center;padding:9px 16px 14px;flex-shrink:0;font-size:11.5px;color:var(--text-3);flex-wrap:wrap}
+.lg{display:flex;align-items:center;gap:6px}
+.lg i{width:12px;height:12px;border-radius:50%;border:2.5px solid;display:inline-block}
+.hall-empty{grid-column:1/-1;text-align:center;color:var(--text-3);padding:60px 20px;line-height:1.8}
+.hall-empty .ic{font-size:44px;margin-bottom:12px}
+@media(max-width:600px){.hall{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));padding:14px 16px 26px}.tb .no{font-size:20px}.stats{gap:14px}.st .n{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr">
+    <a class="hbtn" href="#" onclick="goHomePage();return false">🏠 홈</a>
+    <div class="hdr-mid"><h1>배치 <span class="grad">조감도</span></h1><div class="ev" id="evName"></div></div>
+    <div class="hdr-right">
+      <button class="hbtn" id="themeBtn" onclick="toggleTheme()">🌙</button>
+      <button class="hbtn" onclick="toggleFull()" title="전체화면">⛶</button>
+      <span class="live"><span class="dot" id="connDot"></span>실시간</span>
+    </div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+  <div class="stage">무 대</div>
+  <div class="hall" id="hall"><div class="hall-empty"><div class="ic">🪑</div>불러오는 중...</div></div>
+  <div class="legend">
+    <span class="lg"><i style="border-color:var(--card-border)"></i>빈 테이블</span>
+    <span class="lg"><i style="border-color:var(--accent)"></i>배정됨 · 아직 안 옴</span>
+    <span class="lg"><i style="border-color:var(--warn)"></i>일부 도착</span>
+    <span class="lg"><i style="border-color:var(--ok)"></i>전원 도착</span>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL      = 'https://rhscvjaxnilehzteegjg.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJoc2N2amF4bmlsZWh6dGVlZ2pnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU1MTkzNTIsImV4cCI6MjEwMTA5NTM1Mn0.wppVBcrhnwqxW_4YVjSOp3aULbOul_un22ufguFpoFc';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+</script>
+<script>
+var EV=null, rtChannel=null, reloadTimer=null;
+var attendees=[], seatRows=[];
+
+function applyTheme(t){document.documentElement.setAttribute('data-theme',t);document.getElementById('themeBtn').textContent=t==='dark'?'🌙':'☀️';try{localStorage.setItem('theme',t);}catch(e){}}
+function toggleTheme(){applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');}
+(function(){var t='dark';try{t=localStorage.getItem('theme')||'dark';}catch(e){}applyTheme(t);})();
+function goHomePage(){location.href='index.html';}
+function toggleFull(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}
+
+async function resolveEvent(){
+  var code=new URLSearchParams(location.search).get('event');
+  if(!code){try{var s=localStorage.getItem('currentEvent');if(s)code=JSON.parse(s).code;}catch(e){}}
+  if(!code){setTimeout(goHomePage,1200);return false;}
+  try{var c=localStorage.getItem('cache:event:'+code);if(c){EV=JSON.parse(c);paintEv();}}catch(e){}
+  try{
+    var r=await sb.from('events').select('*').eq('code',code).single();
+    if(r.error||!r.data)throw(r.error||new Error('없음'));
+    EV=r.data;try{localStorage.setItem('cache:event:'+code,JSON.stringify(EV));}catch(e){}
+    paintEv();return true;
+  }catch(e){if(EV){paintEv();return true;}setTimeout(goHomePage,1400);return false;}
+}
+function paintEv(){document.getElementById('evName').textContent='🎪 '+EV.name+(EV.event_date?' · '+EV.event_date:'');}
+
+function tablePart(v){var s=String(v||'').trim();if(!s)return'';var i=s.lastIndexOf('-');return i>0?s.slice(0,i):s;}
+
+async function loadData(){
+  try{
+    var res=await Promise.all([
+      sb.from('attendees').select('id,table_no,checked_in').eq('event_id',EV.id),
+      sb.from('seat_map').select('seat_no,row_label,status').eq('event_id',EV.id),
+      sb.from('events').select('*').eq('id',EV.id).single()
+    ]);
+    if(res[0].error)throw res[0].error;
+    if(res[1].error)throw res[1].error;
+    attendees=res[0].data||[];
+    seatRows=res[1].data||[];
+    if(!res[2].error&&res[2].data){EV=res[2].data;try{localStorage.setItem('cache:event:'+EV.code,JSON.stringify(EV));}catch(e){}paintEv();}
+    applyLayout();
+    document.getElementById('connDot').classList.remove('off');
+    render();
+  }catch(e){document.getElementById('connDot').classList.add('off');}
+}
+function applyLayout(){
+  var h=document.getElementById('hall');
+  var c=(EV&&EV.layout_cols)||0;
+  h.style.gridTemplateColumns=c>0?('repeat('+c+',minmax(0,1fr))'):'';
+}
+function scheduleReload(){clearTimeout(reloadTimer);reloadTimer=setTimeout(loadData,250);}
+function startRT(){
+  rtChannel=sb.channel('event:'+EV.id)
+    .on('broadcast',{event:'change'},scheduleReload)
+    .subscribe(function(s){document.getElementById('connDot').classList.toggle('off',s!=='SUBSCRIBED');if(s==='SUBSCRIBED')scheduleReload();});
+}
+
+/* 테이블 단위 합산: 내빈 좌석(seats) + 참석자(attendees) */
+function buildTables(){
+  var map={};
+  function ensure(t){if(!map[t])map[t]={assigned:0,present:0,capacity:0};return map[t];}
+  /* 내빈 좌석: row_label이 테이블 번호. 좌석 수=정원, 착석=도착 */
+  seatRows.forEach(function(s){
+    var t=String(s.row_label||tablePart(s.seat_no)||'').trim();if(!t)return;
+    var o=ensure(t);o.capacity++;
+    if(s.status==='착석'){o.assigned++;o.present++;}
+  });
+  /* 참석자: table_no의 테이블 부분. 배정=assigned, 체크인=present */
+  attendees.forEach(function(a){
+    var t=tablePart(a.table_no);if(!t)return;
+    var o=ensure(t);o.assigned++;
+    if(a.checked_in)o.present++;
+  });
+  return map;
+}
+function render(){
+  var map=buildTables();
+  var keys=Object.keys(map);
+  keys.sort(function(a,b){var na=Number(a),nb=Number(b);if(!isNaN(na)&&!isNaN(nb))return na-nb;return a.localeCompare(b,'ko');});
+  var hall=document.getElementById('hall');
+  if(!keys.length){hall.innerHTML='<div class="hall-empty"><div class="ic">🪑</div>표시할 테이블이 없습니다.<br>[관리]에서 좌석을 생성하거나 참석자 좌석을 배정하세요.</div>';renderStats(map,keys);return;}
+  hall.innerHTML=keys.map(function(t){
+    var o=map[t];
+    var cls='empty';
+    if(o.assigned>0){if(o.present===0)cls='assigned';else if(o.present>=o.assigned)cls='full';else cls='partial';}
+    var cap=o.capacity>0?o.capacity:((EV&&parseInt(EV.table_capacity))||0);
+    var capLine=cap>0?'<div class="cap">정원 '+cap+'</div>':'<div class="cap">배정 '+o.assigned+'</div>';
+    return '<div class="tb '+cls+'"><div class="no">'+esc(t)+'</div><div class="cnt">'+o.present+' / '+o.assigned+'</div>'+capLine+'</div>';
+  }).join('');
+  renderStats(map,keys);
+}
+function renderStats(map,keys){
+  var tables=keys.length,assigned=0,present=0,fullT=0;
+  keys.forEach(function(t){var o=map[t];assigned+=o.assigned;present+=o.present;if(o.assigned>0&&o.present>=o.assigned)fullT++;});
+  document.getElementById('stats').innerHTML=
+    '<div class="st"><div class="n" style="color:var(--accent)">'+tables+'</div><div class="l">테이블</div></div>'
+    +'<div class="st"><div class="n">'+assigned+'</div><div class="l">배정 인원</div></div>'
+    +'<div class="st"><div class="n" style="color:var(--ok)">'+present+'</div><div class="l">도착(착석·체크인)</div></div>'
+    +'<div class="st"><div class="n" style="color:var(--warn)">'+(assigned-present)+'</div><div class="l">미도착</div></div>'
+    +'<div class="st"><div class="n" style="color:var(--accent-2)">'+fullT+'</div><div class="l">전원 도착 테이블</div></div>';
+}
+
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+
+(async function(){
+  var ok=await resolveEvent();if(!ok)return;
+  startRT();loadData();
+  setInterval(loadData,30000); /* 안전망: 30초마다 보정 */
+})();
+</script>
+</body>
+</html>
