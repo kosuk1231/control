@@ -82,8 +82,8 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
 .chk-label input{accent-color:var(--accent);width:15px;height:15px;cursor:pointer}
 
 /* 내빈 카드 */
-.guest-list{flex:1;overflow-y:auto;padding:12px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;align-content:start}
-.guest-card{padding:12px 16px;background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--card-border);border-radius:15px;cursor:pointer;transition:.18s;display:flex;align-items:center;gap:12px;position:relative;overflow:hidden}
+.guest-list{flex:1;overflow-y:auto;padding:12px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px;align-content:start}
+.guest-card{padding:14px 16px 14px 18px;background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--card-border);border-radius:15px;cursor:pointer;transition:.18s;display:flex;align-items:center;gap:12px;position:relative;overflow:hidden}
 .guest-card::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--text-3)}
 .guest-card[data-status="입장"]::after{background:var(--blue)}
 .guest-card[data-status="착석"]::after{background:var(--ok)}
@@ -95,20 +95,21 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
 .guest-card.urgent{border-color:rgba(248,113,113,.4)}
 .gc-left{flex:1;min-width:0}
 .gc-name-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.gc-name{font-size:17px;font-weight:700}
+.gc-name{font-size:22px;font-weight:800;letter-spacing:-.2px;line-height:1.25}
 .gc-warn{font-size:10px;color:var(--warn);font-weight:700;white-space:nowrap}
 .gc-urgent-tag{font-size:10px;color:var(--danger);font-weight:700;white-space:nowrap}
-.gc-org{font-size:12px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.gc-org{font-size:15px;color:var(--text);opacity:.86;line-height:1.4;margin-top:4px;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.p-title{font-weight:700;color:var(--accent-2);opacity:1}
 .gc-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
-.badge{padding:3px 11px;border-radius:20px;font-size:10.5px;font-weight:700}
+.badge{padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap}
 .badge-wait{background:var(--card-strong);color:var(--text-2)}
 .badge-enter{background:rgba(96,165,250,.16);color:var(--blue)}
 .badge-seat{background:rgba(74,222,128,.15);color:var(--ok)}
 .badge-absent{background:var(--card-strong);color:var(--text-3)}
-.gc-time{font-size:10px;color:var(--text-3)}
+.gc-time{font-size:11.5px;color:var(--text-2)}
 
 /* 시/구의회 사진 카드 */
-.council-list{flex:1;overflow-y:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;align-content:start}
+.council-list{flex:1;overflow-y:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;align-content:start}
 .council-card{background:var(--card);backdrop-filter:blur(14px);border:2.5px solid var(--card-border);border-radius:15px;cursor:pointer;transition:.18s;overflow:hidden;display:flex;flex-direction:column;position:relative}
 .council-card:hover{transform:translateY(-2px)}
 .council-card[data-status="입장"]{border-color:var(--blue)}
@@ -119,8 +120,8 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
 .cc-no-photo{font-size:38px;color:var(--text-3)}
 .cc-info{padding:9px 10px 8px}
 .cc-row1{display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap}
-.cc-name{font-size:14px;font-weight:700}
-.cc-org{font-size:11px;color:var(--text-2);line-height:1.4;word-break:keep-all}
+.cc-name{font-size:18px;font-weight:800;letter-spacing:-.2px}
+.cc-org{font-size:13px;color:var(--text);opacity:.86;line-height:1.45;word-break:keep-all}
 .council-card[data-status="불참"] .cc-name{text-decoration:line-through}
 .cc-warn{position:absolute;top:6px;left:6px;font-size:9px;background:var(--warn);color:#3a2a00;padding:2px 7px;border-radius:10px;font-weight:700;z-index:1}
 .cc-edit{position:absolute;top:6px;right:6px;z-index:2;width:26px;height:26px;border-radius:50%;border:1px solid var(--card-border);background:var(--card-strong);backdrop-filter:blur(8px);color:var(--text-2);font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -134,23 +135,25 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
 .entered-item{padding:12px 14px;border-radius:13px;cursor:pointer;transition:.18s;margin-bottom:6px;border:1.5px solid transparent}
 .entered-item:hover{background:var(--card-strong)}
 .entered-item.selected{border-color:var(--accent);background:var(--card-strong)}
-.ei-name{font-size:16px;font-weight:700}
-.ei-meta{font-size:12px;color:var(--text-2);margin-top:2px}
-.ei-seat-hint{font-size:11px;color:var(--accent-2);margin-top:4px}
+.ei-name{font-size:20px;font-weight:800;letter-spacing:-.2px}
+.ei-meta{font-size:14.5px;color:var(--text);opacity:.86;margin-top:3px;line-height:1.4;word-break:keep-all}
+.ei-seat-hint{font-size:13px;font-weight:700;color:var(--accent-2);margin-top:5px}
 .ei-warn{font-size:11px;color:var(--warn);font-weight:700}
 .ei-urgent{font-size:10px;color:var(--danger);font-weight:700}
 .seating-right{flex:1;display:flex;flex-direction:column}
-.seat-stage{text-align:center;padding:11px;font-size:12px;letter-spacing:4px;color:var(--text-3);border-top:1px solid var(--card-border);flex-shrink:0}
+.seat-stage{text-align:center;padding:11px;font-size:12px;letter-spacing:4px;color:var(--text-3);border-bottom:1px solid var(--card-border);flex-shrink:0}
 .seat-grid-container{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
-.seat-row-label{font-size:14px;font-weight:700;color:var(--accent);padding-left:4px}
+.seat-row-label{font-size:15px;font-weight:800;color:var(--accent);padding-left:4px}
 .seat-row{display:flex;gap:6px;width:100%}
-.seat-btn{flex:1;min-width:0;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--card);backdrop-filter:blur(10px);border:1.5px solid var(--card-border);border-radius:12px;cursor:pointer;transition:.18s;font-family:inherit;color:var(--text);padding:4px 2px;gap:2px}
-.seat-btn .s-num{font-size:17px;font-weight:700}
-.seat-btn .s-orig{font-size:12px;color:var(--accent-2);max-width:95%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.seat-btn .s-orig.strike{text-decoration:line-through;opacity:.5}
-.seat-btn .s-curr{font-size:12px;color:var(--ok);font-weight:700;max-width:95%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.seat-btn .s-moved{font-size:8px;color:var(--warn);white-space:nowrap}
-.seat-btn .s-absent{font-size:10px;color:var(--text-3);font-style:italic}
+.seat-btn{flex:1;min-width:0;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--card);backdrop-filter:blur(10px);border:1.5px solid var(--card-border);border-radius:12px;cursor:pointer;transition:.18s;font-family:inherit;color:var(--text);padding:4px 2px;gap:2px}
+.seat-btn .s-num{font-size:15px;font-weight:700;color:var(--text-2)}
+.seat-btn.has-person .s-num{font-size:11.5px;color:var(--text-2)}
+.seat-btn .s-org{font-size:11px;color:var(--text);opacity:.75;max-width:96%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat-btn .s-orig{font-size:16px;font-weight:800;color:var(--text);max-width:96%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat-btn .s-orig.strike{text-decoration:line-through;opacity:.5;font-size:12px;font-weight:600}
+.seat-btn .s-curr{font-size:16px;color:var(--ok);font-weight:800;max-width:96%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat-btn .s-moved{font-size:10.5px;color:var(--warn);white-space:nowrap}
+.seat-btn .s-absent{font-size:11.5px;color:var(--text-3);font-style:italic}
 .seat-btn[data-state="공석"]:hover{border-color:var(--accent)}
 .seat-btn[data-state="착석"]{border-color:rgba(74,222,128,.35)}
 .seat-btn[data-state="착석"] .s-num{color:var(--ok)}
@@ -303,7 +306,7 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
   <div class="stats-bar" id="statsBar2"></div>
   <div class="seating-body">
     <div class="seating-left"><div class="sl-header"><span>입장 대기 명단</span><span id="enteredCount" style="color:var(--text-3);font-weight:400">0명</span></div><div class="entered-list" id="enteredList"><div class="loading-state"><div class="spinner"></div></div></div></div>
-    <div class="seating-right"><div class="seat-grid-container" id="seatGrid"><div class="loading-state"><div class="spinner"></div></div></div><div class="seat-stage">▼ 무 대 ▼</div></div>
+    <div class="seating-right"><div class="seat-stage">▲ 무 대 ▲</div><div class="seat-grid-container" id="seatGrid"><div class="loading-state"><div class="spinner"></div></div></div></div>
   </div>
 </div>
 
@@ -474,7 +477,7 @@ function renderReception(){
     if(hw)ne='<span class="gc-warn">⚠ 지정석 변경됨</span>';
     if(urg)ne+='<span class="gc-urgent-tag">현장추가</span>';
     var re=g.입장시간?'<div class="gc-time">'+esc(g.입장시간)+' 입장</div>':'';
-    return'<div class="guest-card '+(urg?'urgent':'')+'" data-status="'+esc(g.상태)+'" onclick="handleEntry(\''+g.내빈ID+'\')"><div class="gc-left"><div class="gc-name-row"><span class="gc-name">'+esc(g.이름)+'</span>'+ne+'</div><div class="gc-org">'+esc(g.소속)+' '+esc(g.직함)+'</div></div><div class="gc-right"><div class="badge '+bc+'">'+esc(g.상태)+'</div>'+re+'</div></div>';
+    return'<div class="guest-card '+(urg?'urgent':'')+'" data-status="'+esc(g.상태)+'" onclick="handleEntry(\''+g.내빈ID+'\')"><div class="gc-left"><div class="gc-name-row"><span class="gc-name">'+esc(g.이름)+'</span>'+ne+'</div><div class="gc-org">'+orgLine(g)+'</div></div><div class="gc-right"><div class="badge '+bc+'">'+esc(g.상태)+'</div>'+re+'</div></div>';
   }).join('');
 }
 
@@ -493,7 +496,7 @@ function renderCouncil(){
       +'<button class="cc-edit" title="사진·정보 수정" onclick="event.stopPropagation();openVipEdit(\''+g.내빈ID+'\')">✎</button>'
       +'<div class="cc-photo">'+(g.photo_url?'<img src="'+esc(g.photo_url)+'" alt="'+esc(g.이름)+'" loading="lazy">':'<div class="cc-no-photo">👤</div>')+'</div>'
       +'<div class="cc-info"><div class="cc-row1"><span class="cc-name">'+esc(g.이름)+'</span><div class="badge '+bc+'">'+esc(g.상태)+'</div>'+(g.입장시간?'<span style="font-size:9px;color:var(--text-3);margin-left:auto">'+esc(g.입장시간)+'</span>':'')+'</div>'
-      +'<div class="cc-org">'+esc(g.소속)+' '+esc(g.직함)+'</div>'+(g.비고?'<div class="cc-org" style="color:var(--accent-2)">'+esc(g.비고)+'</div>':'')+'</div></div>';
+      +'<div class="cc-org">'+orgLine(g)+'</div>'+(g.비고?'<div class="cc-org" style="color:var(--accent-2)">'+esc(g.비고)+'</div>':'')+'</div></div>';
   }).join('');
 }
 
@@ -508,7 +511,7 @@ function renderSeating(){
     var hint=g.지정좌석?'지정석: '+esc(g.지정좌석):'';
     var warn=conflicts[g.내빈ID]?'<span class="ei-warn"> ⚠ 지정석 변경됨</span>':'';
     var urgTag=isUrgent(g)?'<span class="ei-urgent"> 현장추가</span>':'';
-    return'<div class="entered-item '+sel+'" onclick="selectGuest(\''+g.내빈ID+'\')"><div><span class="ei-name">'+esc(g.이름)+'</span>'+warn+urgTag+'</div><div class="ei-meta">'+esc(g.소속)+' '+esc(g.직함)+'</div>'+(hint?'<div class="ei-seat-hint">'+hint+'</div>':'')+'</div>';
+    return'<div class="entered-item '+sel+'" onclick="selectGuest(\''+g.내빈ID+'\')"><div><span class="ei-name">'+esc(g.이름)+'</span>'+warn+urgTag+'</div><div class="ei-meta">'+orgLine(g)+'</div>'+(hint?'<div class="ei-seat-hint">'+hint+'</div>':'')+'</div>';
   }).join('');}
   renderSeatGrid();
 }
@@ -524,7 +527,7 @@ function renderSeatGrid(){
   if(selectedGuestId){var g=guests.find(function(x){return x.내빈ID===selectedGuestId;});if(g)targetSeat=g.지정좌석;}
   var rows={};seats.forEach(function(s){if(!rows[s.열구분])rows[s.열구분]=[];rows[s.열구분].push(s);});
   var html='';seatIndex=[];
-  Object.keys(rows).sort(rowSort).reverse().forEach(function(rk){
+  Object.keys(rows).sort(rowSort).forEach(function(rk){ /* 1번 테이블(무대 쪽)부터 */
     var rs=rows[rk].sort(function(a,b){return a.순번-b.순번;});
     html+='<div class="seat-row-label">'+esc(rowLabel(rk))+'</div><div class="seat-row">';
     rs.forEach(function(s){
@@ -534,13 +537,15 @@ function renderSeatGrid(){
       var movedTo=!isSeated&&assigned&&assigned.상태==='착석'&&assigned.실제좌석&&assigned.실제좌석!==s.좌석번호;
       var isAbsent=!isSeated&&assigned&&assigned.상태==='불참';
       var cls=isTarget;if(isChanged)cls+=' seat-changed';if(movedTo)cls+=' seat-moved-away';
-      var nm='';
-      if(isSeated){nm=isChanged&&assigned?'<span class="s-orig strike">'+esc(assigned.이름)+'</span><span class="s-curr">'+esc(s.이름)+'</span>':'<span class="s-curr">'+esc(s.이름)+'</span>';}
+      var nm='',who=null; /* who: 이 좌석에 지금 표시할 사람 (소속 줄용) */
+      if(isSeated){who=guests.find(function(x){return x.내빈ID===String(occupantId);})||null;nm=isChanged&&assigned?'<span class="s-orig strike">'+esc(assigned.이름)+'</span><span class="s-curr">'+esc(s.이름)+'</span>':'<span class="s-curr">'+esc(s.이름)+'</span>';}
       else if(assigned){
         if(isAbsent){nm='<span class="s-orig strike">'+esc(assigned.이름)+'</span><span class="s-absent">불참</span>';}
         else if(movedTo){nm='<span class="s-orig strike">'+esc(assigned.이름)+'</span><span class="s-moved">→'+esc(assigned.실제좌석)+'</span>';}
-        else{nm='<span class="s-orig">'+esc(assigned.이름)+'</span>';}
+        else{who=assigned;nm='<span class="s-orig">'+esc(assigned.이름)+'</span>';}
       }
+      if(who&&(who.소속||who.직함))nm+='<span class="s-org">'+esc([who.소속,who.직함].filter(Boolean).join(' '))+'</span>';
+      if(nm)cls+=' has-person';
       var idx=seatIndex.push(s)-1;
       html+='<button class="seat-btn '+cls+'" data-state="'+esc(s.상태)+'" onclick="handleSeat('+idx+')"><span class="s-num">'+esc(s.좌석번호)+'</span>'+nm+'</button>';
     });
@@ -686,6 +691,8 @@ async function saveVip(){
 }
 
 /* ═══ 공용 UI ═══ */
+/* 소속 + 직함: 직함은 굵게 강조 */
+function orgLine(g){var o=esc(g.소속||''),t=esc(g.직함||'');return o+(o&&t?' ':'')+(t?'<span class="p-title">'+t+'</span>':'');}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function showToast(m,e){var c=document.getElementById('toastContainer'),t=document.createElement('div');t.className='toast'+(e?' error':'');t.textContent=m;c.appendChild(t);setTimeout(function(){t.remove();},3000);}
 function showConfirm(t,m,cb){document.getElementById('confirmTitle').textContent=t;document.getElementById('confirmMsg').innerHTML=m;confirmCallback=cb;document.getElementById('confirmOverlay').classList.add('show');}
