@@ -100,6 +100,17 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
 .gc-urgent-tag{font-size:10px;color:var(--danger);font-weight:700;white-space:nowrap}
 .gc-org{font-size:15px;color:var(--text);opacity:.86;line-height:1.4;margin-top:4px;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .p-title{font-weight:700;color:var(--accent-2);opacity:1}
+.gc-star{background:none;border:none;font-size:24px;line-height:1;color:var(--text-3);cursor:pointer;padding:4px 2px;flex-shrink:0;font-family:inherit;transition:.15s}
+.gc-star:hover{color:var(--warn);transform:scale(1.12)}
+.gc-star.on{color:var(--warn)}
+.vp-list{max-height:52vh;overflow-y:auto;margin:12px -6px 0;padding:0 6px}
+.vp-row{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:13px;cursor:pointer;border:1.5px solid transparent;margin-bottom:5px;background:var(--card)}
+.vp-row:hover{border-color:var(--card-border)}
+.vp-row.on{border-color:var(--warn);background:var(--card-strong)}
+.vp-star{font-size:22px;color:var(--text-3);flex-shrink:0;width:24px;text-align:center}
+.vp-row.on .vp-star{color:var(--warn)}
+.vp-name{font-size:17px;font-weight:800}
+.vp-org{font-size:13px;color:var(--text);opacity:.82;margin-top:1px;word-break:keep-all}
 .gc-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
 .badge{padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap}
 .badge-wait{background:var(--card-strong);color:var(--text-2)}
@@ -235,6 +246,13 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
 <div class="overlay" id="actionOverlay"><div class="dialog"><h3 id="actionName"></h3><p id="actionDesc"></p><div class="action-btns"><button class="act-entry" id="actionEntryBtn">입장 처리</button><button class="act-absent" id="actionAbsentBtn">불참 처리</button><button class="act-cancel" onclick="closeAction()">취소</button></div></div></div>
 <div class="overlay" id="addFormOverlay"><div class="dialog" style="text-align:left"><h3 style="color:var(--danger);text-align:center">＋ 내빈 현장 추가</h3><div class="f-row"><label>이름 *</label><input id="af_name" placeholder="성명"></div><div class="f-row"><label>소속</label><input id="af_org" placeholder="기관/단체"></div><div class="f-row"><label>직함</label><input id="af_title" placeholder="직책"></div><div class="f-row"><label>지정좌석</label><input id="af_seat" placeholder="예: 3-1 (비워도 됨)"></div><div class="dialog-btns" style="margin-top:16px"><button class="btn-cancel" onclick="closeAddForm()">취소</button><button class="btn-confirm" style="background:var(--danger)" onclick="submitAddGuest()">추가</button></div></div></div>
 
+<div class="overlay" id="vipPickOverlay" onclick="if(event.target===this)closeVipPick()"><div class="dialog" style="text-align:left;max-width:520px">
+  <h3>★ 주요 내빈 선택</h3>
+  <p style="margin-bottom:12px">내빈 명단에서 주요 내빈으로 지정할 분을 누르세요. 다시 누르면 해제됩니다. 누르는 즉시 저장됩니다.</p>
+  <input type="text" id="vpSearch" placeholder="이름 · 소속 · 직함 검색..." oninput="renderVipPick()" style="width:100%;padding:11px 14px;background:var(--input);border:1px solid var(--card-border);border-radius:12px;color:var(--text);font-size:15px;font-family:inherit;outline:none">
+  <div class="vp-list" id="vpList"></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px"><span id="vpCount" style="font-size:13px;color:var(--text-2)"></span><div class="dialog-btns"><button class="btn-confirm" onclick="closeVipPick()">완료</button></div></div>
+</div></div>
 <div class="overlay" id="vipEditOverlay"><div class="dialog" style="text-align:left;max-width:400px">
   <h3 style="text-align:center" id="veTitle">주요 내빈 정보</h3>
   <div style="display:flex;justify-content:center;margin:14px 0 10px">
@@ -296,7 +314,7 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
 <div class="screen" id="councilScreen">
   <div class="app-header"><button class="back-btn" onclick="switchScreen('role')">← 역할선택</button><div class="title-area"><h2>주요 내빈 접수대</h2><div class="subtitle" id="sub4"></div></div><div class="hdr-right"><div class="status-badge"><div class="dot" id="dot4"></div>실시간</div></div></div>
   <div class="stats-bar" id="statsBar4"></div>
-  <div class="toolbar"><div class="search-box"><span class="si">🔍</span><input type="text" id="councilSearchInput" placeholder="이름 또는 소속 검색..." oninput="renderCouncil()"></div><div style="display:flex;gap:4px"><button class="tbtn active" onclick="setCouncilSort('name',this)">이름순</button><button class="tbtn" onclick="setCouncilSort('org',this)">소속순</button><button class="tbtn" onclick="setCouncilSort('priority',this)">우선순위</button></div><button class="add-btn" onclick="openVipEdit(null)">＋ 주요 내빈 추가</button></div>
+  <div class="toolbar"><div class="search-box"><span class="si">🔍</span><input type="text" id="councilSearchInput" placeholder="이름 또는 소속 검색..." oninput="renderCouncil()"></div><div style="display:flex;gap:4px"><button class="tbtn active" onclick="setCouncilSort('name',this)">이름순</button><button class="tbtn" onclick="setCouncilSort('org',this)">소속순</button><button class="tbtn" onclick="setCouncilSort('priority',this)">우선순위</button></div><button class="tbtn" style="color:var(--warn);border-color:rgba(251,191,36,.4)" onclick="openVipPick()">★ 명단에서 선택</button><button class="add-btn" onclick="openVipEdit(null)">＋ 주요 내빈 추가</button></div>
   <div class="council-list" id="councilList"><div class="loading-state"><div class="spinner"></div></div></div>
 </div>
 
@@ -417,7 +435,36 @@ function switchScreen(s){
 function renderCurrentScreen(){if(currentScreen==='reception')renderReception();else if(currentScreen==='council')renderCouncil();else if(currentScreen==='seating')renderSeating();else if(currentScreen==='mc')renderMC();}
 
 /* ═══ 파생 (V1 로직 유지) ═══ */
-function isCouncil(g){return !!g.photo_url || (g.구분||'').indexOf('주요')>=0;}
+/* 주요 내빈 판정: 구분에 "주요"가 있으면 주요 내빈. (예전 방식 호환: 사진이 있고 "일반"으로 표시하지 않은 사람도 포함) */
+function isCouncil(g){var c=g.구분||'';if(c.indexOf('주요')>=0)return true;return !!g.photo_url&&c.indexOf('일반')<0;}
+function catTokens(c){return String(c||'').split(/[·,\/]/).map(function(x){return x.trim();}).filter(Boolean);}
+/* 주요 내빈 지정/해제 — 구분 칸에 "주요내빈"을 넣거나 뺌 (기존 구분 값은 유지) */
+async function toggleVip(id){
+  var g=guests.find(function(x){return x.내빈ID===String(id);});if(!g)return;
+  var on=!isCouncil(g),prev=g.구분;
+  var t=catTokens(g.구분).filter(function(x){return x.indexOf('주요')<0&&x!=='일반';});
+  if(on)t.unshift('주요내빈');else if(g.photo_url)t.push('일반');
+  g.구분=t.join('·');
+  renderStatsAll();renderCurrentScreen();renderVipPick();   /* 화면 먼저 바꾸고 저장 */
+  var r=await sb.from('guests').update({category:g.구분}).eq('id',Number(id)).eq('event_id',EV.id);
+  if(r.error){g.구분=prev;renderStatsAll();renderCurrentScreen();renderVipPick();showToast('저장 실패: '+r.error.message,true);return;}
+  showToast(g.이름+' 님 '+(on?'★ 주요 내빈 지정':'주요 내빈 해제'));
+  announce();
+}
+/* 내빈 명단에서 주요 내빈 고르기 */
+function openVipPick(){document.getElementById('vpSearch').value='';document.getElementById('vipPickOverlay').classList.add('show');renderVipPick();document.getElementById('vpSearch').focus();}
+function closeVipPick(){document.getElementById('vipPickOverlay').classList.remove('show');}
+function renderVipPick(){
+  var ov=document.getElementById('vipPickOverlay');if(!ov||!ov.classList.contains('show'))return;
+  var q=(document.getElementById('vpSearch').value||'').trim().toLowerCase();
+  var list=guests.filter(function(g){return !q||g.이름.toLowerCase().indexOf(q)>=0||g.소속.toLowerCase().indexOf(q)>=0||g.직함.toLowerCase().indexOf(q)>=0;})
+    .sort(function(a,b){return a.이름.localeCompare(b.이름,'ko');});
+  document.getElementById('vpCount').textContent='주요 내빈 '+guests.filter(isCouncil).length+'명 / 전체 '+guests.length+'명';
+  document.getElementById('vpList').innerHTML=list.length?list.map(function(g){
+    var on=isCouncil(g);
+    return '<div class="vp-row '+(on?'on':'')+'" onclick="toggleVip(\''+g.내빈ID+'\')"><span class="vp-star">'+(on?'★':'☆')+'</span><div style="min-width:0"><div class="vp-name">'+esc(g.이름)+'</div><div class="vp-org">'+orgLine(g)+'</div></div></div>';
+  }).join(''):'<div style="padding:26px;text-align:center;color:var(--text-3)">'+(guests.length?'검색 결과가 없습니다':'내빈 명단이 비어 있습니다')+'</div>';
+}
 function getAssignedToSeat(){var m={};guests.forEach(function(g){if(g.지정좌석)m[g.지정좌석]=g;});return m;}
 function getSeatOccupantMap(){var m={};seats.forEach(function(s){if(s.상태==='착석'&&s.내빈ID)m[s.좌석번호]=s.내빈ID;});return m;}
 function getSeatConflicts(){var c={},occ=getSeatOccupantMap();guests.forEach(function(g){if(g.지정좌석&&g.상태!=='착석'&&g.상태!=='불참'){var w=occ[g.지정좌석];if(w&&w!==g.내빈ID)c[g.내빈ID]=true;}});return c;}
@@ -477,7 +524,7 @@ function renderReception(){
     if(hw)ne='<span class="gc-warn">⚠ 지정석 변경됨</span>';
     if(urg)ne+='<span class="gc-urgent-tag">현장추가</span>';
     var re=g.입장시간?'<div class="gc-time">'+esc(g.입장시간)+' 입장</div>':'';
-    return'<div class="guest-card '+(urg?'urgent':'')+'" data-status="'+esc(g.상태)+'" onclick="handleEntry(\''+g.내빈ID+'\')"><div class="gc-left"><div class="gc-name-row"><span class="gc-name">'+esc(g.이름)+'</span>'+ne+'</div><div class="gc-org">'+orgLine(g)+'</div></div><div class="gc-right"><div class="badge '+bc+'">'+esc(g.상태)+'</div>'+re+'</div></div>';
+    return'<div class="guest-card '+(urg?'urgent':'')+'" data-status="'+esc(g.상태)+'" onclick="handleEntry(\''+g.내빈ID+'\')"><div class="gc-left"><div class="gc-name-row"><span class="gc-name">'+esc(g.이름)+'</span>'+ne+'</div><div class="gc-org">'+orgLine(g)+'</div></div><button class="gc-star '+(isCouncil(g)?'on':'')+'" title="주요 내빈 지정/해제" onclick="event.stopPropagation();toggleVip(\''+g.내빈ID+'\')">'+(isCouncil(g)?'★':'☆')+'</button><div class="gc-right"><div class="badge '+bc+'">'+esc(g.상태)+'</div>'+re+'</div></div>';
   }).join('');
 }
 
@@ -488,7 +535,7 @@ function renderCouncil(){
   var f=guests.filter(isCouncil).filter(function(g){return!q||g.이름.toLowerCase().indexOf(q)>=0||g.소속.toLowerCase().indexOf(q)>=0;});
   f.sort(function(a,b){var sa=statusOrder(a.상태),sb2=statusOrder(b.상태);if(sa!==sb2)return sa-sb2;if(councilSort==='name')return a.이름.localeCompare(b.이름,'ko');if(councilSort==='org')return a.소속.localeCompare(b.소속,'ko')||a.이름.localeCompare(b.이름,'ko');return(a.우선순위-b.우선순위)||a.이름.localeCompare(b.이름,'ko');});
   var conflicts=getSeatConflicts(),list=document.getElementById('councilList');
-  if(!f.length){list.innerHTML='<div class="loading-state"><span>'+(q?'검색 결과가 없습니다':'주요 내빈이 없습니다.<br>[＋ 주요 내빈 추가]로 사진과 정보를 등록하세요.')+'</span></div>';return;}
+  if(!f.length){list.innerHTML='<div class="loading-state"><span>'+(q?'검색 결과가 없습니다':'주요 내빈이 없습니다.<br>[★ 명단에서 선택]으로 내빈 명단에서 고르거나,<br>[＋ 주요 내빈 추가]로 새로 등록하세요.')+'</span></div>';return;}
   list.innerHTML=f.map(function(g){
     var bc=g.상태==='대기'?'badge-wait':g.상태==='입장'?'badge-enter':g.상태==='착석'?'badge-seat':'badge-absent';
     var hw=conflicts[g.내빈ID];
@@ -675,6 +722,8 @@ async function saveVip(){
       priority:isNaN(pr)?999:pr
     };
     if(photoUrl)patch.photo_url=photoUrl;
+    if(veEditId){var cur=guests.find(function(x){return x.내빈ID===veEditId;});
+      if(cur&&cur.구분.indexOf('주요')<0)patch.category=['주요내빈'].concat(catTokens(cur.구분).filter(function(x){return x!=='일반';})).join('·');} /* 이 창에서 수정한 사람은 주요 내빈 */
     if(veEditId){
       var r=await sb.from('guests').update(patch).eq('id',Number(veEditId)).eq('event_id',EV.id);
       if(r.error)throw r.error;

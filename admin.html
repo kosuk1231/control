@@ -161,14 +161,14 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
         <div class="f-row"><label>가로 (한 줄 테이블 수)</label><input type="number" id="lyCols" value="0" min="0" max="30"></div>
         <div class="f-row"><label>세로 (줄 수)</label><input type="number" id="lyRows" value="0" min="0" max="30"></div>
         <div class="f-row"><label>테이블당 정원</label><input type="number" id="lyCap" value="10" min="1" max="30"></div>
-        <button class="btn btn-grad" onclick="saveLayout()">저장</button>
+        <button class="btn btn-grad" id="lyBtn" onclick="saveLayout()">저장</button>
       </div>
       <div class="result-box" id="lyResult"></div>
-      <div class="hint">가로 × 세로 = 총 테이블 수와 아래 좌석 생성 범위를 맞춰주세요. (예: 9×4=36 → 테이블 1~36)<br>테이블당 정원은 접수 시 좌석 자동배정·참석자 배치·조감도에 똑같이 적용됩니다.</div>
+      <div class="hint"><b>저장하면 좌석이 자동으로 만들어집니다.</b> 가로 × 세로 = 테이블 수, 테이블마다 정원만큼 좌석이 생깁니다. (예: 가로 6 × 세로 10, 정원 10 → 테이블 1~60번, 좌석 600석)<br>테이블당 정원은 접수·좌석 배정·조감도에 똑같이 적용됩니다.</div>
     </div>
     <div class="card">
-      <h2>💺 좌석 생성</h2>
-      <div class="sub">내빈 좌석안내 화면에 표시될 좌석을 만듭니다. 테이블 번호 범위와 테이블당 좌석 수를 입력하세요. 좌석번호는 "테이블-순번"(예: 3-1) 형식으로 생성됩니다.</div>
+      <h2>💺 좌석 직접 추가 (선택)</h2>
+      <div class="sub">보통은 위 "배치 구성"을 저장하면 좌석이 자동으로 만들어지므로 이 칸은 쓰지 않아도 됩니다. 일부 테이블만 따로 추가하고 싶을 때 테이블 번호 범위와 좌석 수를 넣으세요. 좌석번호는 "테이블-순번"(예: 3-1) 형식입니다.</div>
       <div class="seat-gen">
         <div class="f-row"><label>테이블 시작</label><input type="number" id="sgFrom" value="1" min="1"></div>
         <div class="f-row"><label>테이블 끝</label><input type="number" id="sgTo" value="5" min="1"></div>
@@ -426,11 +426,48 @@ async function exportList(){
 function downloadTemplate(){var c=CFG[currentList];var ws=XLSX.utils.json_to_sheet(c.template);var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,c.noun+'명단');XLSX.writeFile(wb,c.noun+'명단_양식.xlsx');}
 
 /* 배치 구성 저장 */
+/* 좌석을 500행씩 나눠 만든다 (이미 있는 좌석번호는 건너뜀) */
+async function upsertSeats(rows){
+  for(var i=0;i<rows.length;i+=500){
+    var r=await sb.from('seats').upsert(rows.slice(i,i+500),{onConflict:'event_id,seat_no',ignoreDuplicates:true});
+    if(r.error)throw r.error;
+  }
+}
+async function countSeats(){
+  var r=await sb.from('seats').select('*',{count:'exact',head:true}).eq('event_id',EV.id);
+  if(r.error)throw r.error;return r.count||0;
+}
+async function fetchAllRows(table,cols){
+  var all=[];
+  for(var from=0;;from+=1000){
+    var r=await sb.from(table).select(cols).eq('event_id',EV.id).range(from,from+999);
+    if(r.error)throw r.error;
+    all=all.concat(r.data||[]);
+    if(!r.data||r.data.length<1000)break;
+  }
+  return all;
+}
+/* 배치(테이블 수 × 정원) 밖에 있는 좌석 중, 아무도 쓰지 않는 것만 골라냄 */
+async function findExcessSeats(tables,cap){
+  var res=await Promise.all([fetchAllRows('seats','seat_no,row_label,seat_order,occupant_id'),fetchAllRows('guests','assigned_seat,actual_seat'),fetchAllRows('attendees','table_no')]);
+  var used={};
+  res[1].forEach(function(g){[g.assigned_seat,g.actual_seat].forEach(function(v){v=String(v||'').trim();if(v)used[v]=1;});});
+  res[2].forEach(function(a){var v=String(a.table_no||'').trim();if(v)used[v]=1;});
+  var free=[],kept=0;
+  res[0].forEach(function(x){
+    var t=String(x.row_label||'').trim();
+    var out=/^\d+$/.test(t)&&(Number(t)>tables||Number(x.seat_order)>cap);
+    if(!out)return;
+    if(x.occupant_id||used[x.seat_no])kept++;else free.push(x.seat_no);
+  });
+  return {free:free,kept:kept};
+}
 async function saveLayout(){
   var c=Math.max(0,parseInt(document.getElementById('lyCols').value)||0);
   var rw=Math.max(0,parseInt(document.getElementById('lyRows').value)||0);
   var cap=parseInt(document.getElementById('lyCap').value);cap=isNaN(cap)||cap<1?10:Math.min(cap,30);
-  var box=document.getElementById('lyResult');
+  var box=document.getElementById('lyResult'),btn=document.getElementById('lyBtn');
+  btn.disabled=true;btn.textContent='저장 중...';
   try{
     var r=await sb.from('events').update({layout_cols:c,layout_rows:rw}).eq('id',EV.id);
     if(r.error)throw r.error;
@@ -441,21 +478,39 @@ async function saveLayout(){
     if(r2.error)capNote=' · ⚠ 정원은 저장되지 않았습니다 (upgrade_v2_1.sql 실행 후 다시 저장)';
     else{EV.table_capacity=cap;capNote=' · 정원 '+cap+'명';}
     try{localStorage.setItem('cache:event:'+EV.code,JSON.stringify(EV));}catch(e){}
+    var msg=(c>0?('✅ 저장됨 — 가로 '+c+(rw>0?' × 세로 '+rw+' = 테이블 '+(c*rw)+'개':'')):'✅ 저장됨 — 자동 배치')+capNote;
+    /* 가로·세로가 모두 정해지면 그만큼의 좌석을 자동으로 준비 (1번 ~ 가로×세로번 테이블, 각 정원만큼) */
+    if(c>0&&rw>0){
+      var tables=c*rw,before=await countSeats(),rows=[];
+      for(var tb=1;tb<=tables;tb++)for(var sn=1;sn<=cap;sn++)rows.push({event_id:EV.id,seat_no:tb+'-'+sn,row_label:String(tb),seat_order:sn});
+      await upsertSeats(rows);
+      var ex=await findExcessSeats(tables,cap),removed=0;
+      if(ex.free.length&&confirm('지금 배치(테이블 '+tables+'개 × '+cap+'석)보다 바깥에 있는 빈 좌석이 '+ex.free.length+'석 있습니다.\n(예: 예전에 만든 '+ex.free[0]+')\n\n정리할까요? 배정·착석된 좌석은 지우지 않습니다.')){
+        for(var i=0;i<ex.free.length;i+=100){
+          var d=await sb.from('seats').delete().eq('event_id',EV.id).in('seat_no',ex.free.slice(i,i+100));
+          if(d.error)throw d.error;
+        }
+        removed=ex.free.length;
+      }
+      var after=await countSeats();
+      msg+=' · 좌석 '+after+'석 준비됨'+(after+removed-before>0?' (새로 만든 좌석 '+(after+removed-before)+'석)':'')+(removed?' · 범위 밖 빈 좌석 '+removed+'석 정리':'')+(ex.kept?' · 범위 밖이지만 사용 중인 좌석 '+ex.kept+'석은 유지':'');
+      document.getElementById('sgTo').value=tables;document.getElementById('sgPer').value=cap;
+    }
     box.className='result-box '+(r2.error?'err':'ok')+' show';
-    box.textContent=(c>0?('✅ 저장됨 — 가로 '+c+(rw>0?' × 세로 '+rw+' (총 '+(c*rw)+'개)':'')):'✅ 저장됨 — 자동 배치')+capNote;
-    announce();
+    box.textContent=msg;
+    announce();refreshSeatCount();
   }catch(e){box.className='result-box err show';box.textContent='오류: '+(e.message||e);}
+  finally{btn.disabled=false;btn.textContent='저장';}
 }
 
 /* 좌석 생성/삭제 */
 async function genSeats(){
   var f=parseInt(document.getElementById('sgFrom').value),t=parseInt(document.getElementById('sgTo').value),p=parseInt(document.getElementById('sgPer').value);
   if(isNaN(f)||isNaN(t)||isNaN(p)||f<1||t<f||p<1){showToast('범위를 확인해주세요',true);return;}
-  if((t-f+1)*p>500){showToast('한 번에 500석까지 생성 가능합니다',true);return;}
+  if((t-f+1)*p>3000){showToast('한 번에 3,000석까지 생성 가능합니다',true);return;}
   var rows=[];
   for(var tb=f;tb<=t;tb++)for(var s=1;s<=p;s++)rows.push({event_id:EV.id,seat_no:tb+'-'+s,row_label:String(tb),seat_order:s});
-  var r=await sb.from('seats').upsert(rows,{onConflict:'event_id,seat_no',ignoreDuplicates:true});
-  if(r.error){showToast('생성 실패: '+r.error.message,true);return;}
+  try{await upsertSeats(rows);}catch(e){showToast('생성 실패: '+(e.message||e),true);return;}
   showToast('좌석 생성 완료 (테이블 '+f+'~'+t+', 각 '+p+'석)');announce();refreshSeatCount();
 }
 async function clearSeats(){
