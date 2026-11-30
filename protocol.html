@@ -253,6 +253,9 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
     <button class="btn-cancel" onclick="closeVipEdit()">취소</button>
     <button class="btn-confirm" id="veSave" onclick="saveVip()">저장</button>
   </div>
+  <div id="veDeleteRow" style="display:none;text-align:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--card-border)">
+    <button id="veDelete" onclick="deleteVip()" style="background:none;border:1px solid rgba(248,113,113,.4);color:var(--danger);font-size:12.5px;font-weight:700;border-radius:18px;padding:7px 16px;cursor:pointer;font-family:inherit">🗑 이 내빈 삭제</button>
+  </div>
 </div></div>
 
 <!-- 역할 선택 -->
@@ -600,6 +603,7 @@ function openVipEdit(id){
   var pv=document.getElementById('vePreview');
   pv.innerHTML=(g&&g.photo_url)?'<img src="'+esc(g.photo_url)+'" style="width:100%;height:100%;object-fit:cover">':'<span>📷</span>';
   document.getElementById('vePhotoFile').value='';
+  document.getElementById('veDeleteRow').style.display=g?'block':'none'; /* 삭제는 기존 내빈을 수정할 때만 */
   document.getElementById('vipEditOverlay').classList.add('show');
 }
 function closeVipEdit(){document.getElementById('vipEditOverlay').classList.remove('show');veEditId=null;vePhotoBlob=null;}
@@ -624,6 +628,25 @@ function compressImage(file,maxW,quality){
     img.onerror=rej;
     img.src=URL.createObjectURL(file);
   });
+}
+/* 주요 내빈 삭제 — 명단에서 완전히 제거 (앉아 있던 좌석은 자동으로 공석이 됨) */
+async function deleteVip(){
+  if(!veEditId)return;
+  var g=guests.find(function(x){return x.내빈ID===veEditId;});if(!g)return;
+  var warn=g.상태==='착석'?'\n\n⚠ 현재 '+(g.실제좌석||'좌석')+'에 착석 처리된 상태입니다. 삭제하면 그 좌석은 공석이 됩니다.'
+          :g.상태==='입장'?'\n\n⚠ 이미 입장 처리된 내빈입니다.':'';
+  if(!confirm(g.이름+' 님을 내빈 명단에서 삭제할까요?'+warn+'\n\n입장·착석 기록과 사진이 함께 지워지며 되돌릴 수 없습니다.\n(오지 않는 것뿐이라면 삭제 대신 카드를 눌러 "불참"으로 처리하세요)'))return;
+  var btn=document.getElementById('veDelete');btn.disabled=true;btn.textContent='삭제 중...';
+  try{
+    var r=await sb.from('guests').delete().eq('id',Number(veEditId)).eq('event_id',EV.id);
+    if(r.error)throw r.error;
+    /* 올려둔 사진 파일도 정리 (권한이 없어 실패해도 삭제 자체는 완료) */
+    try{var m=String(g.photo_url||'').match(/\/object\/public\/photos\/(.+)$/);if(m)await sb.storage.from('photos').remove([decodeURIComponent(m[1])]);}catch(e){}
+    if(selectedGuestId===veEditId)selectedGuestId=null;
+    showToast(g.이름+' 님 삭제 완료');
+    closeVipEdit();announce();loadData();
+  }catch(e){showToast('삭제 실패: '+(e.message||e),true);}
+  finally{btn.disabled=false;btn.textContent='🗑 이 내빈 삭제';}
 }
 async function saveVip(){
   var nm=document.getElementById('ve_name').value.trim();

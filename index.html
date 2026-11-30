@@ -125,7 +125,7 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
 
   <div class="hero">
     <h1>행사 운영 <span class="grad">시스템</span></h1>
-    <p>내빈 의전부터 참석자 체크인·명찰 인쇄까지, 여러 행사를 한곳에서.</p>
+    <p>내빈 의전부터 참석자 체크인·좌석 배정까지, 여러 행사를 한곳에서.</p>
     <div class="conn"><span class="dot" id="connDot"></span><span id="connText">연결 확인 중...</span></div>
   </div>
 
@@ -137,7 +137,7 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
       <div class="g-step"><div class="g-num">1</div><div class="g-body"><b>행사 만들기</b><p>아래에서 행사를 만들면 고유 코드가 발급됩니다. 관리 암호가 필요해요. (초기 암호 1234)</p></div></div>
       <div class="g-step"><div class="g-num">2</div><div class="g-body"><b>명단 올리기 · 좌석 배정</b><p>행사를 선택하고 [관리]에서 내빈·참석자 엑셀을 올린 뒤, [좌석 사전배정]에서 자리를 정합니다. (엑셀의 지정좌석·좌석배정 칸에 미리 적어 올려도 됩니다)</p></div></div>
       <div class="g-step"><div class="g-num">3</div><div class="g-body"><b>단말 배치</b><p>화면별 [링크 복사]로 주소를 각 단말(접수대 노트북·태블릿)에 열어두면 그 행사에 고정됩니다.</p></div></div>
-      <div class="g-step"><div class="g-num">4</div><div class="g-body"><b>행사 당일</b><p>접수대에서 이름·기관명으로 검색해 체크인 → 좌석 자동 배정 + 명찰 인쇄. 모든 화면이 실시간으로 함께 움직입니다.</p></div></div>
+      <div class="g-step"><div class="g-num">4</div><div class="g-body"><b>행사 당일</b><p>접수대에서 이름·기관명으로 검색해 체크인 → 좌석 자동 배정. 모든 화면이 실시간으로 함께 움직입니다.</p></div></div>
     </div>
     <div style="text-align:right;margin-top:14px"><button class="guide-toggle" onclick="hideGuide()">다시 보지 않기</button></div>
   </div>
@@ -167,7 +167,7 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
     <div class="scr-grid">
       <div class="scr-card"><div class="scr-ico">🎖</div><div class="scr-name">내빈 의전</div><div class="scr-desc">접수대 · 주요 내빈 접수대 · 좌석안내 · 사회자석</div><div class="scr-btns"><button class="btn btn-grad" onclick="go('protocol')">열기</button><button class="btn btn-soft" onclick="copyLink('protocol')">링크 복사</button></div></div>
       <div class="scr-card"><div class="scr-ico">📍</div><div class="scr-name">좌석 사전배정</div><div class="scr-desc">행사 전 · 내빈·참석자 좌석 지정, 자리 이동·맞바꾸기</div><div class="scr-btns"><button class="btn btn-grad" onclick="go('assign')">열기</button><button class="btn btn-soft" onclick="copyLink('assign')">링크 복사</button></div></div>
-      <div class="scr-card"><div class="scr-ico">🪑</div><div class="scr-name">참석자 접수 · 배치</div><div class="scr-desc">접수대용 · 검색 체크인(개인·단체) · 명찰 인쇄 · 테이블 배치</div><div class="scr-btns"><button class="btn btn-grad" onclick="go('seating')">열기</button><button class="btn btn-soft" onclick="copyLink('seating')">링크 복사</button></div></div>
+      <div class="scr-card"><div class="scr-ico">🪑</div><div class="scr-name">참석자 접수 · 배치</div><div class="scr-desc">접수대용 · 검색 체크인(개인·단체 다중 선택) · 테이블 배치</div><div class="scr-btns"><button class="btn btn-grad" onclick="go('seating')">열기</button><button class="btn btn-soft" onclick="copyLink('seating')">링크 복사</button></div></div>
       <div class="scr-card"><div class="scr-ico">🗺️</div><div class="scr-name">배치 조감도</div><div class="scr-desc">무대·테이블 전체 현황 · 모니터링용 실시간 화면</div><div class="scr-btns"><button class="btn btn-grad" onclick="go('overview')">열기</button><button class="btn btn-soft" onclick="copyLink('overview')">링크 복사</button></div></div>
       <div class="scr-card"><div class="scr-ico">📝</div><div class="scr-name">운영 계획</div><div class="scr-desc">업무분장 · 시나리오(큐시트) 작성·공유·인쇄</div><div class="scr-btns"><button class="btn btn-grad" onclick="go('plan')">열기</button><button class="btn btn-soft" onclick="copyLink('plan')">링크 복사</button></div></div>
       <div class="scr-card"><div class="scr-ico">⚙️</div><div class="scr-name">관리</div><div class="scr-desc">명단 올리기/내리기 · 좌석 생성 · 행사 설정 · 암호 변경</div><div class="scr-btns"><button class="btn btn-grad" onclick="go('admin')">열기</button><button class="btn btn-soft" onclick="copyLink('admin')">링크 복사</button></div></div>

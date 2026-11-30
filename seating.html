@@ -103,6 +103,7 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
 .mm-btn{padding:6px 11px;font-size:12px;font-weight:700;border-radius:18px;border:1px solid;cursor:pointer;font-family:inherit;background:none;white-space:nowrap}
 .mm-btn.on{background:rgba(74,222,128,.12);color:var(--ok);border-color:rgba(74,222,128,.4)}
 .mm-btn.off{color:var(--text-3);border-color:var(--card-border)}
+.no-badge .mm-print,.no-badge .bp-only{display:none !important}
 .mm-print{background:none;border:none;color:var(--accent-2);font-size:15px;cursor:pointer;padding:4px}
 .pick{width:19px;height:19px;accent-color:var(--accent);flex-shrink:0;cursor:pointer}
 .pick-row{cursor:pointer}
@@ -157,7 +158,7 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
   <div class="stats-bar" id="statsBar"></div>
   <div class="guide-banner" id="guideBanner">
     <span>💡</span>
-    <span><b>접수 방법</b> — <b>[🔍 검색·체크인]</b>이나 좌측 검색칸에서 이름·기관명·연락처 뒷자리로 찾아 체크인하면 좌석 자동배정 + 명찰 인쇄가 한 번에 처리됩니다. 기관명으로 찾은 뒤 <b>온 사람만 여러 명 골라</b> 한 번에 체크인할 수 있고, 한 명만 검색되면 <b>Enter</b>로 바로 체크인됩니다. 자리를 직접 정하려면 좌측에서 참석자를 선택하고 테이블을 누르세요.</span>
+    <span><b>접수 방법</b> — <b>[🔍 검색·체크인]</b>이나 좌측 검색칸에서 이름·기관명·연락처 뒷자리로 찾아 체크인하면 좌석이 자동으로 배정됩니다<span class="bp-only"> (명찰도 함께 인쇄)</span>. 기관명으로 찾은 뒤 <b>온 사람만 여러 명 골라</b> 한 번에 체크인할 수 있고, 한 명만 검색되면 <b>Enter</b>로 바로 체크인됩니다. 자리를 직접 정하려면 좌측에서 참석자를 선택하고 테이블을 누르세요.</span>
     <button class="gb-x" onclick="hideGuide()">✕</button>
   </div>
   <div class="toolbar">
@@ -191,13 +192,13 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
       <button class="m-close" onclick="closeModal()">✕</button>
     </div>
     <div class="modal-body" id="mtBody"></div>
-    <div class="modal-foot">자리 이동·맞바꾸기는 [좌석 사전배정] 화면에서 · 🖨는 명찰 재인쇄</div>
+    <div class="modal-foot">자리 이동·맞바꾸기는 [좌석 사전배정] 화면에서<span class="bp-only"> · 🖨는 명찰 재인쇄</span></div>
   </div>
 </div>
 
 <div class="overlay" id="addAttOverlay">
   <div class="modal" style="max-width:380px">
-    <div class="modal-head"><div><h3>＋ 참석자 현장 추가</h3><div class="m-sub">등록 즉시 좌석 자동배정 + 체크인 + 명찰 인쇄</div></div><button class="m-close" onclick="closeAddAtt()">✕</button></div>
+    <div class="modal-head"><div><h3>＋ 참석자 현장 추가</h3><div class="m-sub">등록 즉시 좌석 자동배정 + 체크인<span class="bp-only"> + 명찰 인쇄</span></div></div><button class="m-close" onclick="closeAddAtt()">✕</button></div>
     <div class="modal-body" style="padding:16px 20px">
       <div style="margin-bottom:11px"><label style="display:block;font-size:12px;color:var(--text-2);margin-bottom:5px">이름 *</label><input id="aa_name" style="width:100%;padding:11px 13px;background:var(--input);border:1px solid var(--card-border);border-radius:12px;color:var(--text);font-size:14px;font-family:inherit;outline:none" placeholder="성명"></div>
       <div style="margin-bottom:11px"><label style="display:block;font-size:12px;color:var(--text-2);margin-bottom:5px">소속</label><input id="aa_org" style="width:100%;padding:11px 13px;background:var(--input);border:1px solid var(--card-border);border-radius:12px;color:var(--text);font-size:14px;font-family:inherit;outline:none" placeholder="기관/단체"></div>
@@ -226,7 +227,7 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
       </div>
     </div>
     <div class="modal-body" id="sckBody"><div class="m-empty">검색어를 입력하세요</div></div>
-    <div class="modal-foot">행을 눌러 여러 명 선택 → 한 번에 체크인 · 한 명만 검색되면 Enter로 체크인 · 🖨는 명찰 인쇄</div>
+    <div class="modal-foot">행을 눌러 여러 명 선택 → 한 번에 체크인 · 한 명만 검색되면 Enter로 체크인<span class="bp-only"> · 🖨는 명찰 인쇄</span></div>
   </div>
 </div>
 
@@ -245,7 +246,9 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
   const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJoc2N2amF4bmlsZWh6dGVlZ2pnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU1MTkzNTIsImV4cCI6MjEwMTA5NTM1Mn0.wppVBcrhnwqxW_4YVjSOp3aULbOul_un22ufguFpoFc';
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const BADGE_W_MM = 62, BADGE_H_MM = 40;
-  const AUTO_PRINT = true; /* 수동 체크인 시 명찰 자동 인쇄 */
+  const BADGE_PRINT = false;        /* 명찰 인쇄 기능 전체 스위치 — 다시 쓰려면 true 로 바꾸고 배포 */
+  const AUTO_PRINT = BADGE_PRINT;   /* 체크인 시 명찰 자동 인쇄 */
+  if(!BADGE_PRINT)document.documentElement.classList.add('no-badge'); /* 인쇄 버튼·안내 문구 숨김 */
 </script>
 <script>
 var EV=null, attendees=[], selectedId=null, capacity=10, customTables=[], rtChannel=null, reloadTimer=null, openTableNo=null;
@@ -335,6 +338,7 @@ function announce(){if(rtChannel)rtChannel.send({type:'broadcast',event:'change'
 /* 명찰 인쇄 */
 function setBadgePage(){var st=document.getElementById('badgePageStyle');if(!st){st=document.createElement('style');st.id='badgePageStyle';document.head.appendChild(st);}st.textContent='@page{size:'+BADGE_W_MM+'mm '+BADGE_H_MM+'mm;margin:0}';}
 function printBadge(a){
+  if(!BADGE_PRINT)return;
   if(!a)return;
   setBadgePage();
   document.getElementById('bpEvent').textContent=(EV&&(EV.badge_top||EV.name))||'';
@@ -345,6 +349,7 @@ function printBadge(a){
 }
 /* 여러 장 연속 인쇄 — 한 번의 인쇄 작업으로 한 장당 한 페이지 */
 function printBadges(list){
+  if(!BADGE_PRINT)return;
   list=(list||[]).filter(Boolean);
   if(!list.length)return;
   if(list.length===1){printBadge(list[0]);return;}
