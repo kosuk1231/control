@@ -84,6 +84,10 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
 .tcard.full{border-color:var(--ok)}
 .tcard.full .t-chk{color:var(--ok)}
 .tcard.over{border-color:var(--danger)}
+.right-hint.pending{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:10px 18px;background:linear-gradient(100deg,var(--accent),var(--accent-2));color:#fff;font-size:13.5px;font-weight:700}
+.right-hint.pending button{background:rgba(255,255,255,.22);border:none;color:#fff;border-radius:10px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.t-free{font-size:11px;font-weight:700;color:var(--ok);margin-top:1px}
+.t-free.none{color:var(--danger)}
 .tcard.target{border-color:var(--accent)!important;background:var(--card-strong)!important}
 .t-full-tag{position:absolute;top:8px;right:10px;font-size:9px;color:var(--danger);font-weight:700}
 .map-empty{grid-column:1/-1;text-align:center;color:var(--text-3);padding:46px 20px;line-height:1.7}
@@ -158,7 +162,7 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
   <div class="stats-bar" id="statsBar"></div>
   <div class="guide-banner" id="guideBanner">
     <span>💡</span>
-    <span><b>접수 방법</b> — <b>[🔍 검색·체크인]</b>이나 좌측 검색칸에서 이름·기관명·연락처 뒷자리로 찾아 체크인하면 좌석이 자동으로 배정됩니다<span class="bp-only"> (명찰도 함께 인쇄)</span>. 기관명으로 찾은 뒤 <b>온 사람만 여러 명 골라</b> 한 번에 체크인할 수 있고, 한 명만 검색되면 <b>Enter</b>로 바로 체크인됩니다. 자리를 직접 정하려면 좌측에서 참석자를 선택하고 테이블을 누르세요.</span>
+    <span><b>접수 방법</b> — <b>[🔍 검색·체크인]</b>이나 좌측 검색칸에서 이름·기관명·연락처 뒷자리로 찾아 <b>체크인</b>을 누른 뒤, 좌석이 없는 분은 <b>앉힐 테이블을 눌러</b> 배정합니다<span class="bp-only"> (명찰도 함께 인쇄)</span>. 이미 좌석이 정해진 분은 바로 체크인됩니다. 기관명으로 찾은 뒤 <b>온 사람만 여러 명 골라</b> 한 번에 체크인할 수 있고, 한 명만 검색되면 <b>Enter</b>로 바로 체크인됩니다. 자리를 직접 정하려면 좌측에서 참석자를 선택하고 테이블을 누르세요.</span>
     <button class="gb-x" onclick="hideGuide()">✕</button>
   </div>
   <div class="toolbar">
@@ -198,7 +202,7 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
 
 <div class="overlay" id="addAttOverlay">
   <div class="modal" style="max-width:380px">
-    <div class="modal-head"><div><h3>＋ 참석자 현장 추가</h3><div class="m-sub">등록 즉시 좌석 자동배정 + 체크인<span class="bp-only"> + 명찰 인쇄</span></div></div><button class="m-close" onclick="closeAddAtt()">✕</button></div>
+    <div class="modal-head"><div><h3>＋ 참석자 현장 추가</h3><div class="m-sub">등록 후 테이블을 골라 체크인<span class="bp-only"> + 명찰 인쇄</span></div></div><button class="m-close" onclick="closeAddAtt()">✕</button></div>
     <div class="modal-body" style="padding:16px 20px">
       <div style="margin-bottom:11px"><label style="display:block;font-size:12px;color:var(--text-2);margin-bottom:5px">이름 *</label><input id="aa_name" style="width:100%;padding:11px 13px;background:var(--input);border:1px solid var(--card-border);border-radius:12px;color:var(--text);font-size:14px;font-family:inherit;outline:none" placeholder="성명"></div>
       <div style="margin-bottom:11px"><label style="display:block;font-size:12px;color:var(--text-2);margin-bottom:5px">소속</label><input id="aa_org" style="width:100%;padding:11px 13px;background:var(--input);border:1px solid var(--card-border);border-radius:12px;color:var(--text);font-size:14px;font-family:inherit;outline:none" placeholder="기관/단체"></div>
@@ -248,6 +252,7 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
   const BADGE_W_MM = 62, BADGE_H_MM = 40;
   const BADGE_PRINT = false;        /* 명찰 인쇄 기능 전체 스위치 — 다시 쓰려면 true 로 바꾸고 배포 */
   const AUTO_PRINT = BADGE_PRINT;   /* 체크인 시 명찰 자동 인쇄 */
+  const ASK_TABLE_ON_CHECKIN = true; /* 접수할 때 좌석 없는 사람은 접수자가 테이블을 직접 선택 (false 로 바꾸면 예전처럼 자동 배정) */
   if(!BADGE_PRINT)document.documentElement.classList.add('no-badge'); /* 인쇄 버튼·안내 문구 숨김 */
 </script>
 <script>
@@ -401,7 +406,7 @@ function renderStats(){
     +'<span>배정 <b style="color:var(--blue)">'+assigned+'</b></span>'
     +'<span>미배정 <b style="color:var(--danger)">'+(total-assigned)+'</b></span>';
 }
-function renderAll(){renderStats();renderUnassigned();renderMap();if(openTableNo!==null)renderModalBody(openTableNo);
+function renderAll(){renderStats();renderUnassigned();renderMap();renderHint();if(openTableNo!==null)renderModalBody(openTableNo);
   if(document.getElementById('searchCkModal').classList.contains('show'))sckSearch(); /* 검색 창이 열려 있으면 최신 상태로 */
 }
 /* 검색어로 전체 명단 찾기: 글자는 이름·기관명, 숫자는 연락처 */
@@ -447,28 +452,12 @@ function pickRow(w,a){
     +'</div>';
 }
 /* 선택한 사람(없으면 미체크인 전원) 한꺼번에 체크인 */
-async function pickBulk(w){
+function pickBulk(w){
   var open=pickLists[w].filter(function(a){return !a.checked_in;});
   var chosen=open.filter(function(a){return picks[w][a.id];});
   var targets=chosen.length?chosen:open;
   if(!targets.length)return;
-  var names=targets.slice(0,6).map(function(a){return a.name;}).join(', ')+(targets.length>6?' 외 '+(targets.length-6)+'명':'');
-  if(!confirm((chosen.length?'선택한 ':'검색된 미체크인 전원 ')+targets.length+'명을 체크인합니다.\n'+names+'\n\n좌석이 없는 분은 자동 배정됩니다. 계속할까요?'))return;
-  var btn=document.getElementById(w==='left'?'leftBulkBtn':'sckBulkBtn');btn.disabled=true;
-  var ok=0,fail=0,done=[],over=null;
-  for(var i=0;i<targets.length;i++){
-    btn.textContent='체크인 중... ('+(i+1)+'/'+targets.length+')';
-    try{
-      var r=await sb.rpc('checkin_assign',{p_id:targets[i].id,p_capacity:capacity});
-      if(r.error||(r.data&&r.data.success===false))fail++;
-      else{ok++;done.push({name:targets[i].name,org:targets[i].org,table_no:(r.data&&r.data.table_no)||targets[i].table_no});if(r.data&&r.data.overflow)over=r.data;}
-    }catch(e){fail++;}
-  }
-  btn.disabled=false;picks[w]={};
-  showToast('체크인 완료: '+ok+'명'+(fail?' / 실패 '+fail+'명':''),fail>0);
-  noteOverflow(over);
-  announce();await loadData();if(w==='sck')sckSearch();
-  if(done.length&&AUTO_PRINT&&confirm('명찰 '+done.length+'장을 연속으로 인쇄할까요?\n(취소하면 목록의 🖨 버튼으로 한 장씩 인쇄할 수 있습니다)'))printBadges(done);
+  startCheckin(targets.map(function(a){return a.id;}));
 }
 function pickBar(w,barEl,allBtn,bulkBtn){
   var open=pickLists[w].filter(function(a){return !a.checked_in;}),n=pickCount(w);
@@ -504,21 +493,116 @@ function renderUnassigned(){
 }
 /* 준비된 테이블이 모두 차서 새 테이블 번호가 만들어진 경우 운영자에게 알림 */
 function noteOverflow(d){if(d&&d.overflow)showToast('⚠ 준비된 테이블이 모두 찼습니다 — '+d.table_no+' 좌석은 새 테이블입니다. 자리를 확인하세요.',true);}
-/* 원클릭 접수: 좌석 자동배정 + 체크인 + 명찰 인쇄 */
-async function quickCheckin(id){
-  try{
-    var r=await sb.rpc('checkin_assign',{p_id:id,p_capacity:capacity});
-    if(r.error)throw r.error;
-    if(r.data&&r.data.success===false){showToast(r.data.message,true);return;}
-    showToast(r.data.message||'접수 완료');noteOverflow(r.data);
-    if(AUTO_PRINT&&r.data)printBadge({name:r.data.name,org:(attendees.find(function(x){return x.id===id;})||{}).org,table_no:r.data.table_no});
-    announce();loadData();
-  }catch(e){showToast('접수 실패: '+(e.message||e),true);}
+/* ═══ 접수(체크인) 흐름 ═══
+ * 좌석이 이미 있는 사람 → 바로 체크인
+ * 좌석이 없는 사람이 섞여 있으면 → 테이블 선택 대기 → 접수자가 누른 테이블에 배정하고 체크인 */
+var pendingCk=null, ckBusy=false;
+function seatOf(a){return String((a&&a.table_no)||'').trim();}
+function pendingList(){
+  if(!pendingCk)return [];
+  return pendingCk.ids.map(function(id){return attendees.find(function(x){return x.id===id;});}).filter(function(a){return a&&!a.checked_in;});
+}
+function nameList(list,max){max=max||6;return list.slice(0,max).map(function(a){return a.name;}).join(', ')+(list.length>max?' 외 '+(list.length-max)+'명':'');}
+function freeSeats(t){return capacity-(membersOf(t).length+guestsOf(t).length);}
+function startCheckin(ids){
+  if(ckBusy)return;
+  var list=ids.map(function(id){return attendees.find(function(x){return x.id===id;});}).filter(function(a){return a&&!a.checked_in;});
+  if(!list.length)return;
+  var need=list.filter(function(a){return !seatOf(a);});
+  if(ASK_TABLE_ON_CHECKIN&&need.length){
+    /* 테이블 선택 대기: 검색 창을 닫고 배치도에서 고르게 함 */
+    pendingCk={ids:list.map(function(a){return a.id;})};selectedId=null;
+    closeSearchCk();renderAll();
+    return;
+  }
+  if(list.length>1&&!confirm(list.length+'명을 체크인합니다.\n'+nameList(list)+'\n\n계속할까요?'))return;
+  runCheckin(list,ASK_TABLE_ON_CHECKIN?null:undefined);
+}
+function cancelCheckin(){pendingCk=null;renderAll();}
+function checkinNoSeat(){
+  var list=pendingList();if(!list.length){cancelCheckin();return;}
+  if(!confirm(nameList(list)+'\n\n좌석을 정하지 않고 '+list.length+'명을 체크인만 할까요?\n(좌석은 나중에 배정할 수 있습니다)'))return;
+  runCheckin(list,null);
+}
+function pickTableForCheckin(t){
+  var list=pendingList();if(!list.length){cancelCheckin();return;}
+  var need=list.filter(function(a){return !seatOf(a);}),free=freeSeats(t);
+  var msg=nameList(list)+'\n\n'+need.length+'명을 '+t+'번 테이블에 배정하고 '+list.length+'명을 체크인합니다.';
+  if(list.length>need.length)msg+='\n(좌석이 이미 있는 '+(list.length-need.length)+'명은 기존 좌석 그대로)';
+  if(need.length>free)msg+='\n\n⚠ 이 테이블의 빈자리는 '+Math.max(free,0)+'석입니다. 정원을 넘겨 배정합니다.';
+  if(!confirm(msg+'\n\n계속할까요?'))return;
+  runCheckin(list,t);
+}
+/* 좌석 배정: 서버 함수 우선, 없으면(업그레이드 SQL 미실행) 화면에서 좌석번호 계산 */
+async function seatInto(a,t){
+  var rr=await sb.rpc('assign_table',{p_id:a.id,p_table:String(t)});
+  if(!rr.error&&rr.data){
+    if(rr.data.success===false)throw new Error(rr.data.message);
+    a.table_no=rr.data.table_no;return;
+  }
+  var seatNo=String(t)+'-'+nextSeatNo(t);
+  var r=await sb.from('attendees').update({table_no:seatNo}).eq('id',a.id);
+  if(r.error)throw r.error;
+  a.table_no=seatNo; /* 같은 묶음의 다음 사람이 다른 번호를 받도록 바로 반영 */
+}
+async function checkinOnly(a){
+  var r=await sb.rpc('checkin_attendee',{p_id:a.id});
+  if(r.error){
+    var u=await sb.from('attendees').update({checked_in:true,checked_in_at:new Date().toISOString()}).eq('id',a.id);
+    if(u.error)throw u.error;
+  }
+}
+/* t: 테이블 번호 = 좌석 없는 사람을 그 테이블에 배정 / null = 좌석 없이 체크인만 / undefined = 자동 배정(예전 방식) */
+async function runCheckin(list,t){
+  if(ckBusy)return;ckBusy=true;pendingCk=null;
+  var hint=document.getElementById('rightHint');
+  var ok=0,fail=0,done=[],over=null,lastErr='';
+  for(var i=0;i<list.length;i++){
+    var a=list[i];
+    hint.className='right-hint pending';hint.textContent='체크인 중... ('+(i+1)+'/'+list.length+')';
+    try{
+      if(t!==null&&t!==undefined&&!seatOf(a))await seatInto(a,t);
+      if(t===null&&!seatOf(a)){await checkinOnly(a);}
+      else{
+        var r=await sb.rpc('checkin_assign',{p_id:a.id,p_capacity:capacity});
+        if(r.error)throw r.error;
+        if(r.data&&r.data.success===false)throw new Error(r.data.message);
+        if(r.data&&r.data.table_no)a.table_no=r.data.table_no;
+        if(r.data&&r.data.overflow&&t===undefined)over=r.data;
+      }
+      a.checked_in=true;ok++;done.push({name:a.name,org:a.org,table_no:a.table_no});
+    }catch(e){fail++;lastErr=e.message||String(e);}
+  }
+  ckBusy=false;picks.left={};picks.sck={};
+  var where=(t!==null&&t!==undefined)?' ('+t+'번 테이블)':'';
+  if(ok===1&&!fail)showToast(done[0].name+' 님 체크인 완료'+(done[0].table_no?' · 좌석 '+done[0].table_no:' · 좌석 미정'));
+  else showToast('체크인 완료: '+ok+'명'+where+(fail?' / 실패 '+fail+'명 — '+lastErr:''),fail>0);
+  noteOverflow(over);
+  /* 다음 사람을 바로 받을 수 있게 검색칸 비움 */
+  if(!fail){var si=document.getElementById('searchInput');si.value='';si.focus();}
+  announce();await loadData();
+  if(done.length&&AUTO_PRINT){if(done.length===1)printBadge(done[0]);else if(confirm('명찰 '+done.length+'장을 연속으로 인쇄할까요?'))printBadges(done);}
+}
+function quickCheckin(id){startCheckin([id]);}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&pendingCk&&!ckBusy)cancelCheckin();});
+/* 배치도 위 안내 줄: 테이블 선택 대기 / 좌석만 배정 대기 */
+function renderHint(){
+  if(ckBusy)return;
+  var el=document.getElementById('rightHint'),list=pendingList();
+  if(pendingCk&&!list.length)pendingCk=null;
+  if(pendingCk){
+    var need=list.filter(function(a){return !seatOf(a);}).length;
+    el.className='right-hint pending';
+    el.innerHTML='<span>▶ '+esc(nameList(list,4))+' ('+list.length+'명) — <u>앉힐 테이블을 누르세요</u>'+(need<list.length?' · 좌석 없는 '+need+'명만 배정':'')+'</span>'
+      +'<button onclick="checkinNoSeat()">좌석 없이 체크인만</button><button onclick="cancelCheckin()">취소</button>';
+    return;
+  }
+  el.className='right-hint';
+  var a=selectedId?attendees.find(function(x){return x.id===selectedId;}):null;
+  el.textContent=a?'▶ '+a.name+' 님 → 배정할 테이블을 누르세요 (체크인은 하지 않고 좌석만 배정)':'';
 }
 function selectAtt(id){
-  selectedId=selectedId===id?null:id;
-  var a=attendees.find(function(x){return x.id===id;});
-  document.getElementById('rightHint').textContent=selectedId&&a?'▶ '+a.name+' 님 → 배정할 테이블을 누르세요':'';
+  selectedId=selectedId===id?null:id;pendingCk=null;
   renderAll();
 }
 function renderMap(){
@@ -534,14 +618,17 @@ function renderMap(){
     if(mem.length){if(chk===0)cls='assigned';else if(chk>=mem.length)cls='full';else cls='partial';}
     else if(gN)cls='assigned';
     if(tot>capacity)cls='over';
-    return '<div class="tcard '+cls+' '+(selA?'target':'')+'" onclick="clickTable('+tableIdx.push(t)+')">'
+    var pick=!!pendingCk,free=capacity-tot;
+    return '<div class="tcard '+cls+' '+((selA||pick)?'target':'')+'" onclick="clickTable('+tableIdx.push(t)+')">'
       +(tot>=capacity?'<span class="t-full-tag">만석</span>':'')
-      +'<div class="t-no">'+esc(t)+'</div><div class="t-cap">'+tot+'/'+capacity+(gN?' <span style="font-size:10px">(내빈 '+gN+')</span>':'')+'</div><div class="t-chk">✓ '+chk+'</div></div>';
+      +'<div class="t-no">'+esc(t)+'</div><div class="t-cap">'+tot+'/'+capacity+(gN?' <span style="font-size:10px">(내빈 '+gN+')</span>':'')+'</div><div class="t-chk">✓ '+chk+'</div>'
+      +(pick?'<div class="t-free '+(free>0?'':'none')+'">'+(free>0?'빈자리 '+free:'자리 없음')+'</div>':'')+'</div>';
   }).join('');
 }
 var tableIdx=[]; /* 화면에 그린 테이블 번호 목록 — 버튼은 순번(1부터)만 넘김 */
 function clickTable(n){
   var t=tableIdx[n-1];if(t===undefined)return;
+  if(pendingCk){pickTableForCheckin(t);return;}
   if(selectedId){
     var mem=membersOf(t).concat(guestsOf(t));
     if(mem.length>=capacity&&!confirm(t+'번 테이블은 정원('+capacity+')이 찼습니다. 그래도 배정할까요?'))return;
@@ -562,7 +649,7 @@ async function assignTable(id,t){
     if(r.error){showToast('배정 실패: '+r.error.message,true);return;}
   }
   showToast((a?a.name:'')+' → '+seatNo+' 배정');
-  selectedId=null;document.getElementById('rightHint').textContent='';
+  selectedId=null;
   announce();loadData();
 }
 
@@ -621,7 +708,7 @@ async function submitAddAtt(withCheckin){
     var r=await sb.from('attendees').insert({event_id:EV.id,seq:maxSeq+1,name:nm,org:document.getElementById('aa_org').value.trim(),phone:document.getElementById('aa_phone').value.trim(),note:'현장추가'}).select().single();
     if(r.error)throw r.error;
     closeAddAtt();
-    if(withCheckin&&r.data){await quickCheckin(r.data.id);}
+    if(withCheckin&&r.data){announce();await loadData();startCheckin([r.data.id]);}
     else{showToast(nm+' 님 등록 완료 (미배정 목록에서 배정하세요)');announce();loadData();}
   }catch(e){showToast('등록 실패: '+(e.message||e),true);}
 }
@@ -644,19 +731,7 @@ function sckRender(){
   pickBar('sck',bar,document.getElementById('sckAllBtn'),document.getElementById('sckBulkBtn'));
   body.innerHTML=sckList.map(function(a){return pickRow('sck',a);}).join('');
 }
-async function sckOne(id){
-  try{
-    var r=await sb.rpc('checkin_assign',{p_id:id,p_capacity:capacity});
-    if(r.error)throw r.error;
-    if(r.data&&r.data.success===false){showToast(r.data.message,true);return;}
-    showToast(r.data.message||'체크인 완료');noteOverflow(r.data);
-    if(AUTO_PRINT&&r.data)printBadge({name:r.data.name,org:(attendees.find(function(x){return x.id===id;})||{}).org,table_no:r.data.table_no});
-    announce();await loadData();
-    /* 한 명만 검색된 상태였다면 다음 사람을 바로 받을 수 있게 검색칸을 비움 */
-    if(sckList.length<=1){var inp=document.getElementById('sckInput');inp.value='';sckList=[];sckRender();inp.focus();}
-    else sckSearch();
-  }catch(e){showToast('체크인 실패: '+(e.message||e),true);}
-}
+function sckOne(id){startCheckin([id]);}
 /* Enter: 검색 결과가 한 명이고 아직 체크인 전이면 바로 체크인 */
 function sckKey(e){
   if(e.key!=='Enter'||e.isComposing)return;
