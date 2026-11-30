@@ -104,6 +104,14 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
 .mm-btn.on{background:rgba(74,222,128,.12);color:var(--ok);border-color:rgba(74,222,128,.4)}
 .mm-btn.off{color:var(--text-3);border-color:var(--card-border)}
 .mm-print{background:none;border:none;color:var(--accent-2);font-size:15px;cursor:pointer;padding:4px}
+.pick{width:19px;height:19px;accent-color:var(--accent);flex-shrink:0;cursor:pointer}
+.pick-row{cursor:pointer}
+.pick-row.picked{outline:2px solid var(--accent);outline-offset:-2px}
+.left-bar{display:none;gap:6px;padding:0 13px 10px;flex-shrink:0}
+.left-bar.show{display:flex}
+.left-bar .tbtn{padding:8px 10px;font-size:12.5px}
+.seat-pill{font-size:11px;font-weight:700;color:var(--accent-2);flex-shrink:0;white-space:nowrap}
+.seat-pill.none{color:var(--text-3);font-weight:400}
 .mm-remove{background:none;border:none;color:var(--danger);font-size:12px;cursor:pointer;padding:4px;font-family:inherit}
 .m-empty{text-align:center;color:var(--text-3);padding:22px;font-size:13px;line-height:1.6}
 .modal-foot{padding:11px 16px 15px;border-top:1px solid var(--card-border);font-size:11.5px;color:var(--text-3);text-align:center}
@@ -149,7 +157,7 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
   <div class="stats-bar" id="statsBar"></div>
   <div class="guide-banner" id="guideBanner">
     <span>💡</span>
-    <span><b>접수 방법</b> — <b>[🔍 검색·체크인]</b>에서 이름·기관명·연락처 뒷자리로 찾아 체크인하면 좌석 자동배정 + 명찰 인쇄가 한 번에 처리됩니다. 한 명만 검색되면 <b>Enter</b>로 바로 체크인, 기관명으로 찾으면 단체 체크인도 가능해요. 자리를 직접 정하려면 좌측에서 참석자를 선택하고 테이블을 누르세요.</span>
+    <span><b>접수 방법</b> — <b>[🔍 검색·체크인]</b>이나 좌측 검색칸에서 이름·기관명·연락처 뒷자리로 찾아 체크인하면 좌석 자동배정 + 명찰 인쇄가 한 번에 처리됩니다. 기관명으로 찾은 뒤 <b>온 사람만 여러 명 골라</b> 한 번에 체크인할 수 있고, 한 명만 검색되면 <b>Enter</b>로 바로 체크인됩니다. 자리를 직접 정하려면 좌측에서 참석자를 선택하고 테이블을 누르세요.</span>
     <button class="gb-x" onclick="hideGuide()">✕</button>
   </div>
   <div class="toolbar">
@@ -161,8 +169,12 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
   </div>
   <div class="body">
     <div class="left">
-      <div class="left-header"><span>미배정 참석자</span><span id="unassignedCount" style="color:var(--text-3);font-weight:400">0명</span></div>
-      <div class="search-box"><input type="text" id="searchInput" placeholder="이름 또는 뒷자리 검색..." oninput="renderUnassigned()"></div>
+      <div class="left-header"><span id="leftTitle">미배정 참석자</span><span id="unassignedCount" style="color:var(--text-3);font-weight:400">0명</span></div>
+      <div class="search-box"><input type="text" id="searchInput" placeholder="이름 · 기관명 · 뒷자리 검색 (전체 명단)" oninput="renderUnassigned()"></div>
+      <div class="left-bar" id="leftBar">
+        <button class="tbtn" id="leftAllBtn" onclick="pickAll('left')">전체 선택</button>
+        <button class="tbtn" id="leftBulkBtn" style="flex:1;background:rgba(74,222,128,.12);color:var(--ok);border-color:rgba(74,222,128,.35)" onclick="pickBulk('left')"></button>
+      </div>
       <div class="unassigned-list" id="unassignedList"><div class="loading-state"><div class="spinner"></div></div></div>
     </div>
     <div class="right">
@@ -203,17 +215,18 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
 <div class="overlay" id="searchCkModal">
   <div class="modal" style="max-width:520px">
     <div class="modal-head">
-      <div><h3>🔍 검색 체크인</h3><div class="m-sub">이름·기관명·뒷자리로 검색 — 기관명 검색 후 전원 체크인 가능</div></div>
+      <div><h3>🔍 검색 체크인</h3><div class="m-sub">이름·기관명·뒷자리로 검색 — 함께 온 사람만 골라 한 번에 체크인</div></div>
       <button class="m-close" onclick="closeSearchCk()">✕</button>
     </div>
     <div style="padding:12px 16px 0;flex-shrink:0">
       <input type="text" id="sckInput" placeholder="이름 / 기관명 / 뒷 4자리" oninput="sckSearch()" onkeydown="sckKey(event)" style="width:100%;padding:11px 14px;background:var(--input);border:1px solid var(--card-border);border-radius:12px;color:var(--text);font-size:15px;font-family:inherit;outline:none">
-      <div id="sckBulkBar" style="display:none;margin-top:10px">
-        <button class="tbtn" id="sckBulkBtn" style="width:100%;background:rgba(74,222,128,.12);color:var(--ok);border-color:rgba(74,222,128,.35)" onclick="sckBulk()"></button>
+      <div id="sckBulkBar" style="display:none;margin-top:10px;gap:6px">
+        <button class="tbtn" id="sckAllBtn" onclick="pickAll('sck')">전체 선택</button>
+        <button class="tbtn" id="sckBulkBtn" style="flex:1;background:rgba(74,222,128,.12);color:var(--ok);border-color:rgba(74,222,128,.35)" onclick="pickBulk('sck')"></button>
       </div>
     </div>
     <div class="modal-body" id="sckBody"><div class="m-empty">검색어를 입력하세요</div></div>
-    <div class="modal-foot">체크인 시 좌석이 없는 분은 자동 배정됩니다 · 한 명만 검색되면 Enter로 체크인 · 🖨는 명찰 인쇄</div>
+    <div class="modal-foot">행을 눌러 여러 명 선택 → 한 번에 체크인 · 한 명만 검색되면 Enter로 체크인 · 🖨는 명찰 인쇄</div>
   </div>
 </div>
 
@@ -383,17 +396,99 @@ function renderStats(){
     +'<span>배정 <b style="color:var(--blue)">'+assigned+'</b></span>'
     +'<span>미배정 <b style="color:var(--danger)">'+(total-assigned)+'</b></span>';
 }
-function renderAll(){renderStats();renderUnassigned();renderMap();if(openTableNo!==null)renderModalBody(openTableNo);}
+function renderAll(){renderStats();renderUnassigned();renderMap();if(openTableNo!==null)renderModalBody(openTableNo);
+  if(document.getElementById('searchCkModal').classList.contains('show'))sckSearch(); /* 검색 창이 열려 있으면 최신 상태로 */
+}
+/* 검색어로 전체 명단 찾기: 글자는 이름·기관명, 숫자는 연락처 */
+function searchAtt(q){
+  q=String(q||'').trim().toLowerCase();
+  var digits=q.replace(/[^0-9]/g,''),text=q.replace(/[0-9\s-]/g,'');
+  return attendees.filter(function(a){
+    var ok=true;
+    if(text)ok=(a.name||'').toLowerCase().indexOf(text)>=0||(a.org||'').toLowerCase().replace(/\s/g,'').indexOf(text)>=0;
+    if(ok&&digits)ok=String(a.phone||'').replace(/[^0-9]/g,'').indexOf(digits)>=0;
+    return ok;
+  }).sort(function(a,b){return (a.org||'').localeCompare(b.org||'','ko')||(a.name||'').localeCompare(b.name||'','ko');});
+}
+/* 여러 명 선택 (기관에서 함께 온 경우 온 사람만 골라 한 번에 체크인) — left: 좌측 검색, sck: 검색 창 */
+var picks={left:{},sck:{}}, pickLists={left:[],sck:[]};
+function pickCount(w){return pickLists[w].filter(function(a){return !a.checked_in&&picks[w][a.id];}).length;}
+function pickToggle(w,id){if(picks[w][id])delete picks[w][id];else picks[w][id]=1;pickRender(w);}
+function pickAll(w){
+  var open=pickLists[w].filter(function(a){return !a.checked_in;});
+  var all=open.length&&open.every(function(a){return picks[w][a.id];});
+  picks[w]={};if(!all)open.forEach(function(a){picks[w][a.id]=1;});
+  pickRender(w);
+}
+function pickRender(w){if(w==='left')renderUnassigned();else sckRender();}
+/* 선택 상태 정리 + 버튼 문구: 목록에서 사라졌거나 이미 체크인된 사람은 선택에서 뺌 */
+function pickSync(w,list){
+  pickLists[w]=list;var keep={};
+  list.forEach(function(a){if(picks[w][a.id]&&!a.checked_in)keep[a.id]=1;});
+  picks[w]=keep;
+}
+function pickRow(w,a){
+  var on=!!picks[w][a.id];
+  var meta=[a.org,digitsTail(a.phone)].filter(Boolean).join(' · ');
+  var seat=String(a.table_no||'').trim();
+  var cls=w==='left'?'ua-item':'m-member';
+  return '<div class="'+cls+' pick-row '+(on?'picked':'')+'" style="display:flex;align-items:center;gap:9px"'+(a.checked_in?'':' onclick="pickToggle(\''+w+'\','+a.id+')"')+'>'
+    +(a.checked_in?'<span style="width:19px;text-align:center;color:var(--ok);flex-shrink:0">✓</span>':'<input type="checkbox" class="pick" '+(on?'checked':'')+' onclick="event.stopPropagation();pickToggle(\''+w+'\','+a.id+')">')
+    +'<div class="mm-left"><div class="'+(w==='left'?'ua-name':'mm-name')+'">'+esc(a.name)+'</div><div class="'+(w==='left'?'ua-meta':'mm-meta')+'">'+esc(meta)+'</div></div>'
+    +'<span class="seat-pill '+(seat?'':'none')+'">'+(seat?esc(seat):'미배정')+'</span>'
+    +(a.checked_in
+      ?'<button class="mm-btn on" onclick="event.stopPropagation();toggleCheck('+a.id+',true)">✓ 체크인</button><button class="mm-print" title="명찰 인쇄" onclick="event.stopPropagation();printById('+a.id+')">🖨</button>'
+      :'<button class="mm-btn off" onclick="event.stopPropagation();'+(w==='left'?'quickCheckin':'sckOne')+'('+a.id+')">체크인</button>')
+    +'</div>';
+}
+/* 선택한 사람(없으면 미체크인 전원) 한꺼번에 체크인 */
+async function pickBulk(w){
+  var open=pickLists[w].filter(function(a){return !a.checked_in;});
+  var chosen=open.filter(function(a){return picks[w][a.id];});
+  var targets=chosen.length?chosen:open;
+  if(!targets.length)return;
+  var names=targets.slice(0,6).map(function(a){return a.name;}).join(', ')+(targets.length>6?' 외 '+(targets.length-6)+'명':'');
+  if(!confirm((chosen.length?'선택한 ':'검색된 미체크인 전원 ')+targets.length+'명을 체크인합니다.\n'+names+'\n\n좌석이 없는 분은 자동 배정됩니다. 계속할까요?'))return;
+  var btn=document.getElementById(w==='left'?'leftBulkBtn':'sckBulkBtn');btn.disabled=true;
+  var ok=0,fail=0,done=[],over=null;
+  for(var i=0;i<targets.length;i++){
+    btn.textContent='체크인 중... ('+(i+1)+'/'+targets.length+')';
+    try{
+      var r=await sb.rpc('checkin_assign',{p_id:targets[i].id,p_capacity:capacity});
+      if(r.error||(r.data&&r.data.success===false))fail++;
+      else{ok++;done.push({name:targets[i].name,org:targets[i].org,table_no:(r.data&&r.data.table_no)||targets[i].table_no});if(r.data&&r.data.overflow)over=r.data;}
+    }catch(e){fail++;}
+  }
+  btn.disabled=false;picks[w]={};
+  showToast('체크인 완료: '+ok+'명'+(fail?' / 실패 '+fail+'명':''),fail>0);
+  noteOverflow(over);
+  announce();await loadData();if(w==='sck')sckSearch();
+  if(done.length&&AUTO_PRINT&&confirm('명찰 '+done.length+'장을 연속으로 인쇄할까요?\n(취소하면 목록의 🖨 버튼으로 한 장씩 인쇄할 수 있습니다)'))printBadges(done);
+}
+function pickBar(w,barEl,allBtn,bulkBtn){
+  var open=pickLists[w].filter(function(a){return !a.checked_in;}),n=pickCount(w);
+  if(!open.length){barEl.classList.remove('show');barEl.style.display=w==='sck'?'none':'';return;}
+  if(w==='sck')barEl.style.display='flex';else barEl.classList.add('show');
+  allBtn.textContent=(n&&n===open.length)?'선택 해제':'전체 선택';
+  bulkBtn.textContent=n?'✓ 선택한 '+n+'명 체크인':'✓ 미체크인 전원 체크인 ('+open.length+'명)';
+}
 function renderUnassigned(){
-  var q=(document.getElementById('searchInput').value||'').trim().toLowerCase();
-  var digits=q.replace(/[^0-9]/g,'');
-  var name=q.replace(/[0-9\s-]/g,'');
+  var q=(document.getElementById('searchInput').value||'').trim();
+  var box=document.getElementById('unassignedList'),bar=document.getElementById('leftBar');
+  if(q){
+    /* 검색 중: 배정 여부와 관계없이 전체 명단에서 찾고, 여러 명을 골라 체크인 */
+    var found=searchAtt(q);pickSync('left',found);
+    document.getElementById('leftTitle').textContent='검색 결과';
+    document.getElementById('unassignedCount').textContent=found.length+'명';
+    pickBar('left',bar,document.getElementById('leftAllBtn'),document.getElementById('leftBulkBtn'));
+    box.innerHTML=found.length?found.map(function(a){return pickRow('left',a);}).join(''):'<div class="ua-empty">검색 결과가 없습니다.<br>현장 등록은 [＋ 참석자 현장 추가]</div>';
+    return;
+  }
+  pickSync('left',[]);bar.classList.remove('show');
+  document.getElementById('leftTitle').textContent='미배정 참석자';
   var list=attendees.filter(function(a){return !String(a.table_no||'').trim();});
-  if(name)list=list.filter(function(a){return (a.name||'').toLowerCase().indexOf(name)>=0||(a.org||'').toLowerCase().indexOf(name)>=0;});
-  if(digits)list=list.filter(function(a){return String(a.phone||'').replace(/[^0-9]/g,'').indexOf(digits)>=0;});
   document.getElementById('unassignedCount').textContent=list.length+'명';
-  var box=document.getElementById('unassignedList');
-  if(!list.length){box.innerHTML='<div class="ua-empty">'+(q?'검색 결과 없음':(attendees.length?'미배정 참석자가 없습니다 👍':'참석자 명단이 비어 있습니다.<br>[관리]에서 참석자 명단을 올려주세요.'))+'</div>';return;}
+  if(!list.length){box.innerHTML='<div class="ua-empty">'+(attendees.length?'미배정 참석자가 없습니다 👍<br><span style="font-size:11px">위 검색칸에 이름·기관명을 입력하면<br>전체 명단에서 찾아 체크인할 수 있어요</span>':'참석자 명단이 비어 있습니다.<br>[관리]에서 참석자 명단을 올려주세요.')+'</div>';return;}
   box.innerHTML=list.map(function(a){
     var sel=selectedId===a.id?'selected':'';
     var chk=a.checked_in?'<span class="ua-checked"> ✓체크인</span>':'';
@@ -531,38 +626,18 @@ var sckList=[];
 function openSearchCk(){document.getElementById('searchCkModal').classList.add('show');document.getElementById('sckInput').value='';sckList=[];sckRender();document.getElementById('sckInput').focus();}
 function closeSearchCk(){document.getElementById('searchCkModal').classList.remove('show');}
 function sckSearch(){
-  var q=(document.getElementById('sckInput').value||'').trim().toLowerCase();
-  if(!q){sckList=[];sckRender();return;}
-  var digits=q.replace(/[^0-9]/g,'');
-  var text=q.replace(/[0-9\s-]/g,'');
-  sckList=attendees.filter(function(a){
-    var ok=true;
-    if(text)ok=(a.name||'').toLowerCase().indexOf(text)>=0||(a.org||'').toLowerCase().indexOf(text)>=0;
-    if(ok&&digits)ok=String(a.phone||'').replace(/[^0-9]/g,'').indexOf(digits)>=0;
-    return ok;
-  });
+  var q=(document.getElementById('sckInput').value||'').trim();
+  sckList=q?searchAtt(q):[];
   sckRender();
 }
 function sckRender(){
-  var body=document.getElementById('sckBody');
+  var body=document.getElementById('sckBody'),bar=document.getElementById('sckBulkBar');
   var q=(document.getElementById('sckInput').value||'').trim();
-  if(!q){body.innerHTML='<div class="m-empty">검색어를 입력하세요.<br>기관명으로 검색하면 소속 전원이 나옵니다.</div>';document.getElementById('sckBulkBar').style.display='none';return;}
-  if(!sckList.length){body.innerHTML='<div class="m-empty">검색 결과가 없습니다.<br>현장 등록은 [＋ 참석자 현장 추가]를 이용하세요.</div>';document.getElementById('sckBulkBar').style.display='none';return;}
-  var notChecked=sckList.filter(function(a){return !a.checked_in;});
-  var bar=document.getElementById('sckBulkBar');
-  if(notChecked.length>=2){
-    bar.style.display='block';
-    document.getElementById('sckBulkBtn').textContent='✓ 검색된 미체크인 전원 체크인 ('+notChecked.length+'명)';
-  }else bar.style.display='none';
-  body.innerHTML=sckList.map(function(a){
-    var meta=[a.org,digitsTail(a.phone)].filter(Boolean).join(' · ');
-    var seat=a.table_no?'<span style="font-size:11px;font-weight:700;color:var(--accent-2)">'+esc(a.table_no)+'</span>':'<span style="font-size:11px;color:var(--text-3)">미배정</span>';
-    return '<div class="m-member">'+seat+'<div class="mm-left"><div class="mm-name">'+esc(a.name)+'</div><div class="mm-meta">'+esc(meta)+'</div></div>'
-      +(a.checked_in
-        ?'<button class="mm-btn on" onclick="toggleCheck('+a.id+',true);setTimeout(sckRefresh,400)">✓ 체크인</button>'
-        :'<button class="mm-btn off" onclick="sckOne('+a.id+')">체크인</button>')
-      +'<button class="mm-print" title="명찰 인쇄" onclick="printById('+a.id+')">🖨</button></div>';
-  }).join('');
+  pickSync('sck',sckList);
+  if(!q){body.innerHTML='<div class="m-empty">검색어를 입력하세요.<br>기관명으로 검색하면 소속 전원이 나옵니다.</div>';bar.style.display='none';return;}
+  if(!sckList.length){body.innerHTML='<div class="m-empty">검색 결과가 없습니다.<br>현장 등록은 [＋ 참석자 현장 추가]를 이용하세요.</div>';bar.style.display='none';return;}
+  pickBar('sck',bar,document.getElementById('sckAllBtn'),document.getElementById('sckBulkBtn'));
+  body.innerHTML=sckList.map(function(a){return pickRow('sck',a);}).join('');
 }
 async function sckOne(id){
   try{
@@ -583,26 +658,6 @@ function sckKey(e){
   e.preventDefault();
   if(sckList.length===1){if(sckList[0].checked_in)showToast(sckList[0].name+' 님은 이미 체크인되었습니다',true);else sckOne(sckList[0].id);}
   else if(sckList.length>1)showToast('여러 명이 검색됐습니다 — 목록에서 선택하세요',true);
-}
-async function sckBulk(){
-  var notChecked=sckList.filter(function(a){return !a.checked_in;});
-  if(!notChecked.length)return;
-  if(!confirm(notChecked.length+'명을 한꺼번에 체크인합니다. 좌석 없는 분은 자동 배정됩니다. 계속할까요?'))return;
-  var btn=document.getElementById('sckBulkBtn');btn.disabled=true;
-  var ok=0,fail=0,done=[],over=null;
-  for(var i=0;i<notChecked.length;i++){
-    btn.textContent='체크인 중... ('+(i+1)+'/'+notChecked.length+')';
-    try{
-      var r=await sb.rpc('checkin_assign',{p_id:notChecked[i].id,p_capacity:capacity});
-      if(r.error||(r.data&&r.data.success===false))fail++;
-      else{ok++;done.push({name:notChecked[i].name,org:notChecked[i].org,table_no:(r.data&&r.data.table_no)||notChecked[i].table_no});if(r.data&&r.data.overflow)over=r.data;}
-    }catch(e){fail++;}
-  }
-  btn.disabled=false;
-  showToast('단체 체크인 완료: '+ok+'명'+(fail?' / 실패 '+fail+'명':''),fail>0);
-  noteOverflow(over);
-  announce();await loadData();sckSearch();
-  if(done.length&&confirm('명찰 '+done.length+'장을 연속으로 인쇄할까요?\n(취소하면 목록의 🖨 버튼으로 한 장씩 인쇄할 수 있습니다)'))printBadges(done);
 }
 async function sckRefresh(){await loadData();sckSearch();}
 
