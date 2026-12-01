@@ -90,6 +90,48 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
 .t-free.none{color:var(--danger)}
 .tcard.target{border-color:var(--accent)!important;background:var(--card-strong)!important}
 .t-full-tag{position:absolute;top:8px;right:10px;font-size:9px;color:var(--danger);font-weight:700}
+/* 통합 좌석 현황판 — 테이블별 한 줄, 좌석마다 이름 (내빈 + 참석자) */
+/* 테이블 바로가기: 번호를 누르면 그 테이블로 이동. 색 = 파랑 빈 테이블 / 초록 빈자리 있음 / 빨강 만석 */
+.tnav{display:flex;flex-wrap:wrap;gap:5px;padding:8px 18px;border-bottom:1px solid var(--card-border);flex-shrink:0;max-height:92px;overflow-y:auto}
+.tn{min-width:38px;padding:3px 6px;border-radius:9px;border:1.5px solid;background:none;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;line-height:1.25}
+.tn small{display:block;font-size:9.5px;font-weight:700;opacity:.85}
+.tn.all{color:#60a5fa;border-color:rgba(96,165,250,.55);background:rgba(96,165,250,.10)}
+.tn.some{color:var(--ok);border-color:rgba(74,222,128,.55);background:rgba(74,222,128,.10)}
+.tn.full{color:var(--danger);border-color:rgba(248,113,113,.5);background:rgba(248,113,113,.12)}
+.board{flex:1;overflow-y:auto;padding:12px 18px 34px}
+.b-table{margin-bottom:16px}
+.b-head{display:flex;align-items:center;gap:10px;margin-bottom:7px;flex-wrap:wrap}
+.b-title{font-size:16px;font-weight:900;color:var(--accent);cursor:pointer}
+.b-meta{font-size:12.5px;color:var(--text-2)}
+.b-free{font-size:12.5px;font-weight:800;padding:2px 11px;border-radius:13px;border:1.5px solid}
+.b-free.some{color:var(--ok);border-color:rgba(74,222,128,.5);background:rgba(74,222,128,.10)}
+.b-free.all{color:#60a5fa;border-color:rgba(96,165,250,.55);background:rgba(96,165,250,.10)}
+.b-free.full{color:var(--danger);border-color:rgba(248,113,113,.5);background:rgba(248,113,113,.10)}
+.b-fill{margin-left:auto;background:linear-gradient(100deg,var(--accent),var(--accent-2));border:none;color:#fff;font-size:12.5px;font-weight:800;border-radius:16px;padding:6px 14px;cursor:pointer;font-family:inherit}
+.b-fill:disabled{background:var(--card);color:var(--text-3);cursor:default}
+.b-seats{display:grid;gap:6px}
+.b-seat{min-height:72px;min-width:0;border-radius:12px;background:var(--card);border:1.5px solid var(--card-border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 4px;cursor:pointer;text-align:center;transition:.15s;font-family:inherit;color:var(--text)}
+.b-seat .n{font-size:11px;font-weight:700;color:var(--text-2)}
+.b-seat .nm{font-size:15px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.b-seat .og{font-size:10.5px;color:var(--text);opacity:.72;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.b-seat.free .n{font-size:14.5px;color:var(--text-3)}
+.b-seat.a{border-color:rgba(94,200,216,.6)}
+.b-seat.g{border-color:rgba(139,124,246,.7)}
+.b-seat.g .nm{color:var(--accent)}
+.b-seat.in{background:rgba(74,222,128,.14);border-color:var(--ok)}
+.b-seat.in .nm{color:var(--ok)}
+.b-seat.absent{opacity:.5}
+.b-seat.absent .nm{text-decoration:line-through}
+.b-seat.dup{box-shadow:inset 0 0 0 2px var(--danger)}
+.b-seat.staged{border:2px dashed var(--warn);background:rgba(251,191,36,.16)}
+.b-seat.staged .nm{color:var(--warn)}
+.board.picking .b-seat.free{border:1.5px dashed var(--accent)}
+.board.picking .b-seat.free:hover{background:var(--card-strong);transform:scale(1.03)}
+.board.picking .b-seat.free .n{color:var(--accent)}
+.b-loose{margin-top:6px;font-size:12px;color:var(--warn)}
+.b-kind{font-size:9.5px;font-weight:800;border-radius:6px;padding:0 5px;margin-left:3px;vertical-align:middle}
+.b-kind.g{color:var(--accent);border:1px solid var(--accent)}
+@media(max-width:1100px){.b-seats{grid-template-columns:repeat(5,minmax(0,1fr)) !important}}
 .map-empty{grid-column:1/-1;text-align:center;color:var(--text-3);padding:46px 20px;line-height:1.7}
 .map-empty .me-icon{font-size:38px;margin-bottom:12px}
 .overlay{display:none;position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px}
@@ -162,7 +204,7 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
   <div class="stats-bar" id="statsBar"></div>
   <div class="guide-banner" id="guideBanner">
     <span>💡</span>
-    <span><b>접수 방법</b> — <b>[🔍 검색·체크인]</b>이나 좌측 검색칸에서 이름·기관명·연락처 뒷자리로 찾아 <b>체크인</b>을 누른 뒤, 좌석이 없는 분은 <b>앉힐 테이블을 눌러</b> 배정합니다<span class="bp-only"> (명찰도 함께 인쇄)</span>. 이미 좌석이 정해진 분은 바로 체크인됩니다. 기관명으로 찾은 뒤 <b>온 사람만 여러 명 골라</b> 한 번에 체크인할 수 있고, 한 명만 검색되면 <b>Enter</b>로 바로 체크인됩니다. 자리를 직접 정하려면 좌측에서 참석자를 선택하고 테이블을 누르세요.</span>
+    <span><b>접수 방법</b> — 좌측 검색칸에서 이름·기관명으로 찾아 <b>체크인</b>을 누르면, 오른쪽 현황판에서 <b>앉힐 좌석을 한 명씩 차례로 누릅니다</b>(테이블의 [이 테이블에 채우기]를 누르면 빈자리에 한꺼번에). 다 고르면 위쪽 <b>[확정·체크인]</b>. 이미 좌석이 정해진 분은 바로 체크인됩니다. 현황판에는 내빈과 참석자가 함께 보이고, 정원이 찬 테이블에는 더 배정되지 않습니다.</span>
     <button class="gb-x" onclick="hideGuide()">✕</button>
   </div>
   <div class="toolbar">
@@ -170,7 +212,7 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
     <button class="tbtn" style="background:linear-gradient(100deg,var(--accent),var(--accent-2));color:#fff;border-color:transparent" onclick="openSearchCk()">🔍 검색·체크인 (단체)</button>
     <button class="tbtn" onclick="addTable()">＋ 테이블 추가</button>
     <button class="tbtn" style="color:var(--danger);border-color:rgba(248,113,113,.35)" onclick="openAddAtt()">＋ 참석자 현장 추가</button>
-    <span class="legend">색: 회색 빈 / 보라 배정 / 노랑 일부 체크인 / 초록 전원 체크인</span>
+    <span class="legend">좌석 색: 청록 참석자 배정 · 보라 내빈 지정 · <b style="color:var(--ok)">초록 도착(체크인·착석)</b> · <b style="color:var(--warn)">노랑 점선 지금 고른 좌석</b></span>
   </div>
   <div class="body">
     <div class="left">
@@ -184,7 +226,8 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
     </div>
     <div class="right">
       <div class="right-hint" id="rightHint"></div>
-      <div class="map" id="map"><div class="loading-state"><div class="spinner"></div></div></div>
+      <div class="tnav" id="tnav"></div>
+      <div class="board" id="map"><div class="loading-state"><div class="spinner"></div></div></div>
     </div>
   </div>
 </div>
@@ -196,7 +239,7 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
       <button class="m-close" onclick="closeModal()">✕</button>
     </div>
     <div class="modal-body" id="mtBody"></div>
-    <div class="modal-foot">자리 이동·맞바꾸기는 [좌석 사전배정] 화면에서<span class="bp-only"> · 🖨는 명찰 재인쇄</span></div>
+    <div class="modal-foot">"빼기" 후 다시 접수하면 다른 좌석을 고를 수 있습니다 · 자리 맞바꾸기는 [좌석 사전배정]<span class="bp-only"> · 🖨는 명찰 재인쇄</span></div>
   </div>
 </div>
 
@@ -287,8 +330,10 @@ async function resolveEvent(){
 function paintEv(){document.getElementById('evName').textContent='🎪 '+EV.name;}
 
 /* 데이터 + 캐시 */
-var seatTables=[], tableGuests=[];
-function guestsOf(t){return tableGuests.filter(function(g){return tablePart(g.assigned_seat)===String(t);});}
+var seatTables=[], allGuests=[];
+/* 내빈이 실제로 차지하는 좌석: 착석했으면 앉은 좌석, 아니면 지정좌석 */
+function gSeat(g){var ac=String(g.actual_seat||'').trim();return (g.status==='착석'&&ac)?ac:String(g.assigned_seat||'').trim();}
+function guestsOf(t){return allGuests.filter(function(g){var st=gSeat(g);return st&&tablePart(st)===String(t);});}
 function cacheKey(){return 'cache:'+EV.code+':attendees';}
 async function loadData(){
   try{
@@ -296,10 +341,10 @@ async function loadData(){
       sb.from('attendees').select('*').eq('event_id',EV.id).order('seq',{ascending:true}),
       sb.from('seats').select('row_label,seat_no').eq('event_id',EV.id),
       sb.from('events').select('*').eq('id',EV.id).single(),
-      sb.from('guests').select('id,name,org,title,assigned_seat').eq('event_id',EV.id)
+      sb.from('guests').select('id,name,org,title,status,assigned_seat,actual_seat').eq('event_id',EV.id)
     ]);
-    /* 내빈 지정석: 같은 테이블을 함께 쓰므로 인원·만석 계산에 포함 (읽기 전용) */
-    tableGuests=(!res[3].error&&res[3].data)?res[3].data.filter(function(g){return String(g.assigned_seat||'').trim();}):[];
+    /* 내빈: 같은 테이블·좌석을 함께 쓰므로 현황판과 빈자리 계산에 포함 (이 화면에서는 읽기 전용) */
+    allGuests=(!res[3].error&&res[3].data)?res[3].data:[];
     if(res[0].error)throw res[0].error;
     if(res[1].error)throw res[1].error;
     attendees=res[0].data||[];
@@ -307,7 +352,7 @@ async function loadData(){
     (res[1].data||[]).forEach(function(s){var t=String(s.row_label||'').trim()||tablePart(s.seat_no);if(t)set[t]=1;});
     seatTables=Object.keys(set);
     if(!res[2].error&&res[2].data){EV=res[2].data;try{localStorage.setItem('cache:event:'+EV.code,JSON.stringify(EV));}catch(e){}}
-    applyLayout();syncCapacity();
+    syncCapacity();
     try{localStorage.setItem(cacheKey(),JSON.stringify(attendees));localStorage.setItem(cacheKey()+':tables',JSON.stringify(seatTables));}catch(e){}
     document.getElementById('connDot').classList.remove('off');
     renderAll();
@@ -315,11 +360,6 @@ async function loadData(){
     document.getElementById('connDot').classList.add('off');
     showToast('로드 실패: '+(e.message||e),true);
   }
-}
-function applyLayout(){
-  var m=document.getElementById('map');
-  var c=(EV&&EV.layout_cols)||0;
-  m.style.gridTemplateColumns=c>0?('repeat('+c+',minmax(0,1fr))'):'';
 }
 /* 테이블 정원은 행사 설정(events.table_capacity)을 따름 — 조감도와 같은 값 */
 function syncCapacity(){
@@ -329,7 +369,7 @@ function syncCapacity(){
   var inp=document.getElementById('capInput');
   if(inp&&document.activeElement!==inp)inp.value=v;
 }
-function loadCacheFirst(){syncCapacity();applyLayout();try{var c=localStorage.getItem(cacheKey());if(c)attendees=JSON.parse(c);var t=localStorage.getItem(cacheKey()+':tables');if(t)seatTables=JSON.parse(t);if(c||t)renderAll();}catch(e){}}
+function loadCacheFirst(){syncCapacity();try{var c=localStorage.getItem(cacheKey());if(c)attendees=JSON.parse(c);var t=localStorage.getItem(cacheKey()+':tables');if(t)seatTables=JSON.parse(t);if(c||t)renderAll();}catch(e){}}
 function scheduleReload(){clearTimeout(reloadTimer);reloadTimer=setTimeout(loadData,200);}
 
 /* Broadcast */
@@ -376,22 +416,57 @@ function printById(id){var a=attendees.find(function(x){return x.id===id;});if(a
 /* 테이블 집합 — table_no는 "테이블-좌석" 형식 (예: 1-5). 테이블 단위로 묶음 */
 function tablePart(v){var s=String(v||'').trim();if(!s)return'';var i=s.lastIndexOf('-');return i>0?s.slice(0,i):s;}
 function seatPart(v){var s=String(v||'').trim();var i=s.lastIndexOf('-');return i>0?s.slice(i+1):'';}
+function numSort(a,b){var na=Number(a),nb=Number(b);if(a!==''&&b!==''&&!isNaN(na)&&!isNaN(nb))return na-nb;return String(a).localeCompare(String(b),'ko',{numeric:true});}
+function membersOf(t){return attendees.filter(function(a){return tablePart(a.table_no)===String(t);});}
+/* 통합 현황: 좌석번호 → 그 자리의 사람 (내빈·참석자). 좌석번호 없이 테이블만 정해진 참석자는 loose */
+var BOARD={occ:{},loose:{}};
+function buildBoard(){
+  var occ={},loose={};
+  function put(seat,o){if(occ[seat]){occ[seat].dup=true;(occ[seat].more=occ[seat].more||[]).push(o);}else occ[seat]=o;}
+  allGuests.forEach(function(g){
+    var st=gSeat(g);if(!st)return;
+    var state=g.status==='착석'?'in':(g.status==='불참'?'absent':'wait');
+    put(st,{kind:'g',id:g.id,name:g.name,org:[g.org,g.title].filter(Boolean).join(' '),state:state,entered:g.status==='입장'});
+  });
+  attendees.forEach(function(a){
+    var st=seatOf(a);if(!st)return;
+    if(seatPart(st))put(st,{kind:'a',id:a.id,name:a.name,org:a.org||'',state:a.checked_in?'in':'wait'});
+    else (loose[st]=loose[st]||[]).push(a);
+  });
+  BOARD={occ:occ,loose:loose};
+  if(pendingCk){
+    var lost=[];
+    Object.keys(pendingCk.staged).forEach(function(id){var k=pendingCk.staged[id];if(occ[k]){lost.push(k);delete pendingCk.staged[id];}});
+    if(lost.length)showToast('방금 다른 곳에서 '+lost.join(', ')+' 좌석이 먼저 배정됐습니다 — 다른 좌석을 골라주세요',true);
+  }
+}
 function tableNos(){
   var set={};
-  attendees.forEach(function(a){var t=tablePart(a.table_no);if(t)set[t]=1;});
+  Object.keys(BOARD.occ).forEach(function(k){var t=tablePart(k);if(t)set[t]=1;});
+  Object.keys(BOARD.loose).forEach(function(t){set[t]=1;});
   seatTables.forEach(function(t){set[t]=1;});
-  tableGuests.forEach(function(g){var t=tablePart(g.assigned_seat);if(t)set[t]=1;});
   customTables.forEach(function(t){set[t]=1;});
-  var arr=Object.keys(set);
-  arr.sort(function(a,b){var na=Number(a),nb=Number(b);if(!isNaN(na)&&!isNaN(nb))return na-nb;return String(a).localeCompare(b,'ko');});
-  return arr;
+  return Object.keys(set).sort(numSort);
 }
-function membersOf(t){return attendees.filter(function(a){return tablePart(a.table_no)===String(t);});}
-function nextSeatNo(t){
-  var used={};
-  membersOf(t).forEach(function(m){var s=parseInt(seatPart(m.table_no));if(!isNaN(s))used[s]=1;});
-  guestsOf(t).forEach(function(g){var s=parseInt(seatPart(g.assigned_seat));if(!isNaN(s))used[s]=1;});
-  var n=1;while(used[n])n++;return n;
+/* 그 테이블의 좌석번호 목록: 1~정원 (+ 정원 밖인데 이미 쓰이고 있는 번호) */
+function seatLabels(t){
+  var nums={};for(var i=1;i<=capacity;i++)nums[i]=1;
+  Object.keys(BOARD.occ).forEach(function(k){if(tablePart(k)===String(t))nums[seatPart(k)]=1;});
+  return Object.keys(nums).sort(numSort).map(function(n){return t+'-'+n;});
+}
+function stagedSeats(){var m={};if(pendingCk)for(var id in pendingCk.staged)m[pendingCk.staged[id]]=Number(id);return m;}
+/* 사용 인원(좌석 중복·좌석 미정 포함)과, 지금 고를 수 있는 빈 좌석(정원 안쪽만) */
+function usedCount(t){
+  var n=(BOARD.loose[t]||[]).length;
+  Object.keys(BOARD.occ).forEach(function(k){if(tablePart(k)===String(t))n+=1+((BOARD.occ[k].more||[]).length);});
+  return n;
+}
+function freeList(t){
+  var st=stagedSeats(),list=[];
+  for(var i=1;i<=capacity;i++){var k=t+'-'+i;if(!BOARD.occ[k]&&st[k]===undefined)list.push(k);}
+  /* 좌석번호 없이 이 테이블로만 정해진 사람 몫은 남겨 둠 */
+  var hold=(BOARD.loose[t]||[]).length;
+  return hold?list.slice(0,Math.max(0,list.length-hold)):list;
 }
 
 /* 렌더 */
@@ -404,9 +479,11 @@ function renderStats(){
     +'<span>체크인 <b style="color:var(--ok)">'+checked+'</b></span>'
     +'<span>미체크인 <b style="color:var(--warn)">'+(total-checked)+'</b></span>'
     +'<span>배정 <b style="color:var(--blue)">'+assigned+'</b></span>'
-    +'<span>미배정 <b style="color:var(--danger)">'+(total-assigned)+'</b></span>';
+    +'<span>미배정 <b style="color:var(--danger)">'+(total-assigned)+'</b></span>'
+    +'<span>내빈 좌석 <b style="color:var(--accent)">'+allGuests.filter(function(g){return gSeat(g);}).length+'</b></span>'
+    +'<span>남은 좌석 <b style="color:var(--ok)">'+tableNos().reduce(function(n,t){return n+freeList(t).length;},0)+'</b></span>';
 }
-function renderAll(){renderStats();renderUnassigned();renderMap();renderHint();if(openTableNo!==null)renderModalBody(openTableNo);
+function renderAll(){buildBoard();renderStats();renderUnassigned();renderMap();renderHint();if(openTableNo!==null)renderModalBody(openTableNo);
   if(document.getElementById('searchCkModal').classList.contains('show'))sckSearch(); /* 검색 창이 열려 있으면 최신 상태로 */
 }
 /* 검색어로 전체 명단 찾기: 글자는 이름·기관명, 숫자는 연락처 */
@@ -496,54 +573,102 @@ function noteOverflow(d){if(d&&d.overflow)showToast('⚠ 준비된 테이블이 
 /* ═══ 접수(체크인) 흐름 ═══
  * 좌석이 이미 있는 사람 → 바로 체크인
  * 좌석이 없는 사람이 섞여 있으면 → 테이블 선택 대기 → 접수자가 누른 테이블에 배정하고 체크인 */
-var pendingCk=null, ckBusy=false;
+var pendingCk=null, ckBusy=false;  /* pendingCk = { ids:[접수할 사람], staged:{ 참석자ID: '테이블-좌석' } } */
 function seatOf(a){return String((a&&a.table_no)||'').trim();}
 function pendingList(){
   if(!pendingCk)return [];
   return pendingCk.ids.map(function(id){return attendees.find(function(x){return x.id===id;});}).filter(function(a){return a&&!a.checked_in;});
 }
+/* 아직 좌석을 고르지 않은 다음 사람 */
+function nextPending(){return pendingList().filter(function(a){return !seatOf(a)&&!pendingCk.staged[a.id];})[0]||null;}
 function nameList(list,max){max=max||6;return list.slice(0,max).map(function(a){return a.name;}).join(', ')+(list.length>max?' 외 '+(list.length-max)+'명':'');}
-function freeSeats(t){return capacity-(membersOf(t).length+guestsOf(t).length);}
 function startCheckin(ids){
   if(ckBusy)return;
   var list=ids.map(function(id){return attendees.find(function(x){return x.id===id;});}).filter(function(a){return a&&!a.checked_in;});
   if(!list.length)return;
   var need=list.filter(function(a){return !seatOf(a);});
   if(ASK_TABLE_ON_CHECKIN&&need.length){
-    /* 테이블 선택 대기: 검색 창을 닫고 배치도에서 고르게 함 */
-    pendingCk={ids:list.map(function(a){return a.id;})};selectedId=null;
+    /* 좌석 선택 대기: 검색 창을 닫고 현황판에서 좌석을 고르게 함 */
+    pendingCk={ids:list.map(function(a){return a.id;}),staged:{}};selectedId=null;
     closeSearchCk();renderAll();
     return;
   }
   if(list.length>1&&!confirm(list.length+'명을 체크인합니다.\n'+nameList(list)+'\n\n계속할까요?'))return;
-  runCheckin(list,ASK_TABLE_ON_CHECKIN?null:undefined);
+  runCheckin(list,ASK_TABLE_ON_CHECKIN?{}:{auto:true});
 }
 function cancelCheckin(){pendingCk=null;renderAll();}
 function checkinNoSeat(){
   var list=pendingList();if(!list.length){cancelCheckin();return;}
-  if(!confirm(nameList(list)+'\n\n좌석을 정하지 않고 '+list.length+'명을 체크인만 할까요?\n(좌석은 나중에 배정할 수 있습니다)'))return;
-  runCheckin(list,null);
+  var none=list.filter(function(a){return !seatOf(a)&&!pendingCk.staged[a.id];});
+  if(!confirm(nameList(none)+'\n\n좌석을 정하지 않은 '+none.length+'명은 좌석 없이 체크인만 할까요?\n(좌석은 나중에 배정할 수 있습니다)'))return;
+  runCheckin(list,{seats:pendingCk.staged,noSeat:true});
 }
-function pickTableForCheckin(t){
+/* 고른 좌석 확정: 좌석이 있거나 방금 고른 사람만 체크인, 아직 못 고른 사람은 계속 대기 */
+function confirmCheckin(){
   var list=pendingList();if(!list.length){cancelCheckin();return;}
-  var need=list.filter(function(a){return !seatOf(a);}),free=freeSeats(t);
-  var msg=nameList(list)+'\n\n'+need.length+'명을 '+t+'번 테이블에 배정하고 '+list.length+'명을 체크인합니다.';
-  if(list.length>need.length)msg+='\n(좌석이 이미 있는 '+(list.length-need.length)+'명은 기존 좌석 그대로)';
-  if(need.length>free)msg+='\n\n⚠ 이 테이블의 빈자리는 '+Math.max(free,0)+'석입니다. 정원을 넘겨 배정합니다.';
-  if(!confirm(msg+'\n\n계속할까요?'))return;
-  runCheckin(list,t);
+  var ready=list.filter(function(a){return seatOf(a)||pendingCk.staged[a.id];});
+  if(!ready.length){showToast('먼저 앉힐 좌석을 눌러주세요',true);return;}
+  var rest=list.filter(function(a){return ready.indexOf(a)<0;}).map(function(a){return a.id;});
+  runCheckin(ready,{seats:pendingCk.staged,rest:rest});
 }
-/* 좌석 배정: 서버 함수 우선, 없으면(업그레이드 SQL 미실행) 화면에서 좌석번호 계산 */
-async function seatInto(a,t){
-  var rr=await sb.rpc('assign_table',{p_id:a.id,p_table:String(t)});
-  if(!rr.error&&rr.data){
-    if(rr.data.success===false)throw new Error(rr.data.message);
-    a.table_no=rr.data.table_no;return;
+/* 좌석 누르기 */
+var seatIdx=[];
+function seatClick(i){
+  var label=seatIdx[i];if(label===undefined||ckBusy)return;
+  var o=BOARD.occ[label],t=tablePart(label);
+  if(pendingCk){
+    var st=pendingCk.staged,who=Object.keys(st).filter(function(id){return st[id]===label;})[0];
+    if(who){delete st[who];renderAll();return;}                       /* 방금 고른 좌석 → 취소 */
+    if(o){showToast(label+' 좌석은 '+o.name+' 님 자리입니다',true);return;}
+    if(freeList(t).indexOf(label)<0){showToast(t+'번 테이블은 정원('+capacity+'명)이 찼습니다',true);return;}
+    var nx=nextPending();
+    if(!nx){showToast('모두 좌석을 골랐습니다 — 위의 [확정·체크인]을 누르세요');return;}
+    st[nx.id]=label;renderAll();return;
   }
-  var seatNo=String(t)+'-'+nextSeatNo(t);
-  var r=await sb.from('attendees').update({table_no:seatNo}).eq('id',a.id);
+  if(selectedId){
+    if(o){showToast(label+' 좌석은 '+o.name+' 님 자리입니다',true);return;}
+    if(freeList(t).indexOf(label)<0){showToast(t+'번 테이블은 정원('+capacity+'명)이 찼습니다',true);return;}
+    assignSeat(selectedId,label);return;
+  }
+  if(o&&o.kind==='g'){showToast(o.name+' 님(내빈) 좌석입니다 — 내빈 좌석은 [내빈 의전]·[좌석 사전배정]에서 처리합니다');return;}
+  openModal(t);
+}
+/* 테이블 단위: 고르는 중이면 남은 사람을 이 테이블 빈자리에 순서대로 채움 (정원까지만) */
+function tableFill(n){
+  var t=tableIdx[n-1];if(t===undefined||ckBusy)return;
+  var free=freeList(t);
+  if(pendingCk){
+    var wait=pendingList().filter(function(a){return !seatOf(a)&&!pendingCk.staged[a.id];});
+    if(!wait.length){showToast('모두 좌석을 골랐습니다 — 위의 [확정·체크인]을 누르세요');return;}
+    if(!free.length){showToast(t+'번 테이블은 정원('+capacity+'명)이 찼습니다',true);return;}
+    var k=Math.min(wait.length,free.length);
+    for(var i=0;i<k;i++)pendingCk.staged[wait[i].id]=free[i];
+    if(wait.length>k)showToast(t+'번 테이블에 '+k+'명 — 남은 '+(wait.length-k)+'명은 다른 테이블을 고르세요');
+    renderAll();return;
+  }
+  if(selectedId){
+    if(!free.length){showToast(t+'번 테이블은 정원('+capacity+'명)이 찼습니다',true);return;}
+    assignSeat(selectedId,free[0]);return;
+  }
+  openModal(t);
+}
+/* 정확한 좌석에 배정: 서버 함수(place_seat)가 있으면 동시 배정 충돌까지 확인, 없으면 직접 저장 */
+async function seatExact(a,label){
+  var rr=await sb.rpc('place_seat',{p_event:EV.id,p_kind:'attendee',p_id:a.id,p_seat:label,p_swap:false});
+  if(!rr.error&&rr.data){
+    if(rr.data.success===false)throw new Error(rr.data.message||(label+' 좌석에 배정하지 못했습니다'));
+    a.table_no=rr.data.seat||label;return;
+  }
+  var r=await sb.from('attendees').update({table_no:label}).eq('id',a.id);
   if(r.error)throw r.error;
-  a.table_no=seatNo; /* 같은 묶음의 다음 사람이 다른 번호를 받도록 바로 반영 */
+  a.table_no=label;
+}
+/* 좌석만 배정 (체크인 없이) */
+async function assignSeat(id,label){
+  var a=attendees.find(function(x){return x.id===id;});if(!a)return;
+  try{await seatExact(a,label);showToast(a.name+' → '+label+' 배정');}
+  catch(e){showToast('배정 실패: '+(e.message||e),true);}
+  selectedId=null;announce();loadData();
 }
 async function checkinOnly(a){
   var r=await sb.rpc('checkin_attendee',{p_id:a.id});
@@ -552,34 +677,37 @@ async function checkinOnly(a){
     if(u.error)throw u.error;
   }
 }
-/* t: 테이블 번호 = 좌석 없는 사람을 그 테이블에 배정 / null = 좌석 없이 체크인만 / undefined = 자동 배정(예전 방식) */
-async function runCheckin(list,t){
-  if(ckBusy)return;ckBusy=true;pendingCk=null;
+/* opt.seats: 이번에 고른 좌석 / opt.noSeat: 좌석 없는 사람은 체크인만 / opt.auto: 예전 자동 배정 / opt.rest: 아직 좌석을 못 고른 사람(계속 대기) */
+async function runCheckin(list,opt){
+  if(ckBusy)return;ckBusy=true;opt=opt||{};
+  var seats=opt.seats||{};pendingCk=null;
   var hint=document.getElementById('rightHint');
-  var ok=0,fail=0,done=[],over=null,lastErr='';
+  var ok=0,fail=0,done=[],over=null,lastErr='',failedIds=[];
   for(var i=0;i<list.length;i++){
     var a=list[i];
     hint.className='right-hint pending';hint.textContent='체크인 중... ('+(i+1)+'/'+list.length+')';
     try{
-      if(t!==null&&t!==undefined&&!seatOf(a))await seatInto(a,t);
-      if(t===null&&!seatOf(a)){await checkinOnly(a);}
+      if(!seatOf(a)&&seats[a.id])await seatExact(a,seats[a.id]);
+      if(!seatOf(a)&&!opt.auto){await checkinOnly(a);}
       else{
         var r=await sb.rpc('checkin_assign',{p_id:a.id,p_capacity:capacity});
         if(r.error)throw r.error;
         if(r.data&&r.data.success===false)throw new Error(r.data.message);
         if(r.data&&r.data.table_no)a.table_no=r.data.table_no;
-        if(r.data&&r.data.overflow&&t===undefined)over=r.data;
+        if(r.data&&r.data.overflow&&opt.auto)over=r.data;
       }
       a.checked_in=true;ok++;done.push({name:a.name,org:a.org,table_no:a.table_no});
-    }catch(e){fail++;lastErr=e.message||String(e);}
+    }catch(e){fail++;lastErr=e.message||String(e);failedIds.push(a.id);}
   }
   ckBusy=false;picks.left={};picks.sck={};
-  var where=(t!==null&&t!==undefined)?' ('+t+'번 테이블)':'';
+  /* 좌석을 못 고른 사람·실패한 사람은 계속 대기 상태로 남김 */
+  var remain=(opt.rest||[]).concat(failedIds);
+  pendingCk=remain.length?{ids:remain,staged:{}}:null;
   if(ok===1&&!fail)showToast(done[0].name+' 님 체크인 완료'+(done[0].table_no?' · 좌석 '+done[0].table_no:' · 좌석 미정'));
-  else showToast('체크인 완료: '+ok+'명'+where+(fail?' / 실패 '+fail+'명 — '+lastErr:''),fail>0);
+  else showToast('체크인 완료: '+ok+'명'+(fail?' / 실패 '+fail+'명 — '+lastErr:''),fail>0);
   noteOverflow(over);
   /* 다음 사람을 바로 받을 수 있게 검색칸 비움 */
-  if(!fail){var si=document.getElementById('searchInput');si.value='';si.focus();}
+  if(!remain.length){var si=document.getElementById('searchInput');si.value='';si.focus();}
   announce();await loadData();
   if(done.length&&AUTO_PRINT){if(done.length===1)printBadge(done[0]);else if(confirm('명찰 '+done.length+'장을 연속으로 인쇄할까요?'))printBadges(done);}
 }
@@ -591,67 +719,64 @@ function renderHint(){
   var el=document.getElementById('rightHint'),list=pendingList();
   if(pendingCk&&!list.length)pendingCk=null;
   if(pendingCk){
-    var need=list.filter(function(a){return !seatOf(a);}).length;
+    var need=list.filter(function(a){return !seatOf(a);}),got=need.filter(function(a){return pendingCk.staged[a.id];}).length;
+    var nx=nextPending(),ready=list.length-need.length+got;
     el.className='right-hint pending';
-    el.innerHTML='<span>▶ '+esc(nameList(list,4))+' ('+list.length+'명) — <u>앉힐 테이블을 누르세요</u>'+(need<list.length?' · 좌석 없는 '+need+'명만 배정':'')+'</span>'
-      +'<button onclick="checkinNoSeat()">좌석 없이 체크인만</button><button onclick="cancelCheckin()">취소</button>';
+    el.innerHTML='<span>▶ 접수 '+list.length+'명 · 좌석 선택 '+got+'/'+need.length
+      +(nx?' — 다음: <u>'+esc(nx.name)+'</u> 님이 앉을 좌석을 누르세요':' — 모두 골랐습니다')+'</span>'
+      +'<button id="ckConfirmBtn" onclick="confirmCheckin()" style="'+(ready?'background:#fff;color:#4b3fd6':'opacity:.55')+'">✓ 확정·체크인 ('+ready+'명)</button>'
+      +(need.length>got?'<button onclick="checkinNoSeat()">좌석 없이 체크인만</button>':'')
+      +'<button onclick="cancelCheckin()">취소</button>';
     return;
   }
   el.className='right-hint';
   var a=selectedId?attendees.find(function(x){return x.id===selectedId;}):null;
-  el.textContent=a?'▶ '+a.name+' 님 → 배정할 테이블을 누르세요 (체크인은 하지 않고 좌석만 배정)':'';
+  el.textContent=a?'▶ '+a.name+' 님 → 앉힐 좌석을 누르세요 (체크인은 하지 않고 좌석만 배정)':'';
 }
 function selectAtt(id){
   selectedId=selectedId===id?null:id;pendingCk=null;
   renderAll();
 }
+var tableIdx=[]; /* 화면에 그린 테이블 번호 — 버튼은 순번만 넘김 */
 function renderMap(){
-  var nos=tableNos();
-  var map=document.getElementById('map');
-  if(!nos.length){map.innerHTML='<div class="map-empty"><div class="me-icon">🪑</div>아직 테이블이 없습니다.<br>좌측에서 참석자를 선택해 배정하거나,<br>상단 "＋ 테이블 추가"로 빈 테이블을 만드세요.</div>';return;}
-  var selA=selectedId?attendees.find(function(x){return x.id===selectedId;}):null;
-  tableIdx=[];
+  var nos=tableNos(),map=document.getElementById('map');
+  if(!nos.length){map.innerHTML='<div class="map-empty"><div class="me-icon">🪑</div>아직 테이블이 없습니다.<br>[관리 → 좌석]에서 배치 구성을 저장하면 테이블과 좌석이 만들어집니다.</div>';return;}
+  var picking=!!pendingCk||!!selectedId,st=stagedSeats();
+  map.classList.toggle('picking',picking);
+  tableIdx=[];seatIdx=[];
+  var cols='repeat('+Math.min(capacity,10)+',minmax(0,1fr))',nav='';
   map.innerHTML=nos.map(function(t){
-    var mem=membersOf(t),chk=mem.filter(function(m){return m.checked_in;}).length;
-    var gN=guestsOf(t).length,tot=mem.length+gN;
-    var cls='empty';
-    if(mem.length){if(chk===0)cls='assigned';else if(chk>=mem.length)cls='full';else cls='partial';}
-    else if(gN)cls='assigned';
-    if(tot>capacity)cls='over';
-    var pick=!!pendingCk,free=capacity-tot;
-    return '<div class="tcard '+cls+' '+((selA||pick)?'target':'')+'" onclick="clickTable('+tableIdx.push(t)+')">'
-      +(tot>=capacity?'<span class="t-full-tag">만석</span>':'')
-      +'<div class="t-no">'+esc(t)+'</div><div class="t-cap">'+tot+'/'+capacity+(gN?' <span style="font-size:10px">(내빈 '+gN+')</span>':'')+'</div><div class="t-chk">✓ '+chk+'</div>'
-      +(pick?'<div class="t-free '+(free>0?'':'none')+'">'+(free>0?'빈자리 '+free:'자리 없음')+'</div>':'')+'</div>';
+    var used=usedCount(t),free=freeList(t).length,ti=tableIdx.push(t);
+    var arrived=0;
+    var cells=seatLabels(t).map(function(label){
+      var o=BOARD.occ[label],si=seatIdx.push(label)-1,sid=st[label];
+      if(sid!==undefined){
+        var sa=attendees.find(function(x){return x.id===sid;})||{};
+        return '<button class="b-seat staged" onclick="seatClick('+si+')" title="다시 누르면 취소"><span class="n">'+esc(label)+'</span><span class="nm">'+esc(sa.name)+'</span><span class="og">지금 선택</span></button>';
+      }
+      if(!o)return '<button class="b-seat free" onclick="seatClick('+si+')"><span class="n">'+esc(label)+'</span></button>';
+      if(o.state==='in')arrived++;
+      (o.more||[]).forEach(function(m){if(m.state==='in')arrived++;});
+      return '<button class="b-seat '+o.kind+' '+(o.state==='in'?'in':'')+' '+(o.state==='absent'?'absent':'')+' '+(o.dup?'dup':'')+'" onclick="seatClick('+si+')"'+(o.dup?' title="좌석 중복: '+esc([o.name].concat(o.more.map(function(m){return m.name;})).join(', '))+'"':'')+'>'
+        +'<span class="n">'+esc(label)+(o.kind==='g'?'<span class="b-kind g">내빈</span>':'')+(o.dup?' ⚠':'')+'</span>'
+        +'<span class="nm">'+esc(o.name)+'</span><span class="og">'+esc(o.org||(o.state==='absent'?'불참':''))+'</span></button>';
+    }).join('');
+    var loose=BOARD.loose[t]||[];
+    loose.forEach(function(a){if(a.checked_in)arrived++;});
+    var fcls=free<=0?'full':(used===0?'all':'some');
+    nav+='<button class="tn '+fcls+'" onclick="jumpTable('+ti+')" title="'+esc(t)+'번 테이블로 이동">'+esc(t)+'<small>'+(free<=0?'만석':free+'석')+'</small></button>';
+    return '<div class="b-table" id="bt-'+ti+'"><div class="b-head">'
+      +'<span class="b-title" onclick="tableFill('+ti+')">'+esc(/^\d+$/.test(String(t))?t+'번 테이블':t+' 테이블')+'</span>'
+      +'<span class="b-free '+fcls+'">'+(free<=0?'만석':'빈자리 '+free)+'</span>'
+      +'<span class="b-meta">사용 '+used+'/'+capacity+' · 도착 '+arrived+'</span>'
+      +(picking?'<button class="b-fill" '+(free>0?'':'disabled')+' onclick="tableFill('+ti+')">'+(free>0?(pendingCk?'＋ 이 테이블에 채우기':'＋ 이 테이블에 배정'):'자리 없음')+'</button>':'')
+      +'</div><div class="b-seats" style="grid-template-columns:'+cols+'">'+cells+'</div>'
+      +(loose.length?'<div class="b-loose">좌석번호 미정 '+loose.length+'명: '+esc(loose.map(function(a){return a.name;}).join(', '))+' (테이블을 열어 "빼기" 후 다시 좌석을 고르세요)</div>':'')
+      +'</div>';
   }).join('');
+  document.getElementById('tnav').innerHTML=nav;
 }
-var tableIdx=[]; /* 화면에 그린 테이블 번호 목록 — 버튼은 순번(1부터)만 넘김 */
-function clickTable(n){
-  var t=tableIdx[n-1];if(t===undefined)return;
-  if(pendingCk){pickTableForCheckin(t);return;}
-  if(selectedId){
-    var mem=membersOf(t).concat(guestsOf(t));
-    if(mem.length>=capacity&&!confirm(t+'번 테이블은 정원('+capacity+')이 찼습니다. 그래도 배정할까요?'))return;
-    assignTable(selectedId,t);
-  }else openModal(t);
-}
-async function assignTable(id,t){
-  var a=attendees.find(function(x){return x.id===id;});
-  var seatNo='';
-  var rr=await sb.rpc('assign_table',{p_id:id,p_table:String(t)});
-  if(!rr.error&&rr.data){
-    if(rr.data.success===false){showToast(rr.data.message,true);return;}
-    seatNo=rr.data.table_no;
-  }else{
-    /* assign_table 함수가 아직 없는 DB(업그레이드 SQL 미실행) → 화면에서 좌석번호 계산 */
-    seatNo=String(t)+'-'+nextSeatNo(t);
-    var r=await sb.from('attendees').update({table_no:seatNo}).eq('id',id);
-    if(r.error){showToast('배정 실패: '+r.error.message,true);return;}
-  }
-  showToast((a?a.name:'')+' → '+seatNo+' 배정');
-  selectedId=null;
-  announce();loadData();
-}
+function jumpTable(ti){var el=document.getElementById('bt-'+ti);if(el)el.scrollIntoView({block:'start',behavior:'smooth'});}
 
 /* 테이블 모달 */
 function openModal(t){openTableNo=t;renderModalBody(t);document.getElementById('tableModal').classList.add('show');}
@@ -662,9 +787,9 @@ function renderModalBody(t){
   var gs=guestsOf(t);
   document.getElementById('mtSub').textContent='배정 '+(mem.length+gs.length)+'/'+capacity+'명'+(gs.length?' (내빈 '+gs.length+')':'')+' · 체크인 '+chk+'명';
   var body=document.getElementById('mtBody');
-  var gHtml=gs.map(function(g){return '<div class="m-member" style="opacity:.75"><span style="font-size:11px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:14px;padding:2px 9px;flex-shrink:0">'+esc(g.assigned_seat)+'</span><div class="mm-left"><div class="mm-name">'+esc(g.name)+' <span style="font-size:10px;color:var(--accent)">내빈</span></div><div class="mm-meta">'+esc([g.org,g.title].filter(Boolean).join(' '))+'</div></div></div>';}).join('');
+  var gHtml=gs.map(function(g){return '<div class="m-member" style="opacity:.75"><span style="font-size:11px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:14px;padding:2px 9px;flex-shrink:0">'+esc(gSeat(g))+'</span><div class="mm-left"><div class="mm-name">'+esc(g.name)+' <span style="font-size:10px;color:var(--accent)">내빈</span></div><div class="mm-meta">'+esc([g.org,g.title].filter(Boolean).join(' '))+'</div></div></div>';}).join('');
   if(!mem.length&&gs.length){body.innerHTML=gHtml+'<div class="m-empty">내빈 좌석은 [좌석 사전배정] 화면에서 바꿀 수 있습니다.</div>';return;}
-  if(!mem.length){body.innerHTML='<div class="m-empty">아직 배정된 참석자가 없습니다.<br>닫고 좌측에서 참석자를 선택해 이 테이블을 누르세요.</div>';return;}
+  if(!mem.length){body.innerHTML='<div class="m-empty">아직 배정된 사람이 없습니다.<br>닫고 좌측에서 참석자를 찾아 [체크인]을 누른 뒤 좌석을 고르세요.</div>';return;}
   mem.sort(function(a,b){var sa=parseInt(seatPart(a.table_no)),sb2=parseInt(seatPart(b.table_no));if(!isNaN(sa)&&!isNaN(sb2))return sa-sb2;return (a.name||'').localeCompare(b.name||'','ko');});
   body.innerHTML=gHtml+mem.map(function(m){
     var on=m.checked_in;
@@ -709,7 +834,7 @@ async function submitAddAtt(withCheckin){
     if(r.error)throw r.error;
     closeAddAtt();
     if(withCheckin&&r.data){announce();await loadData();startCheckin([r.data.id]);}
-    else{showToast(nm+' 님 등록 완료 (미배정 목록에서 배정하세요)');announce();loadData();}
+    else{showToast(nm+' 님 등록 완료 (미배정 목록에서 선택 후 좌석을 누르세요)');announce();loadData();}
   }catch(e){showToast('등록 실패: '+(e.message||e),true);}
 }
 
@@ -754,7 +879,7 @@ async function setCapacity(){
 function addTable(){
   var t=prompt('추가할 테이블 번호를 입력하세요 (예: 1, 2, A)');
   if(t===null)return;t=String(t).trim();if(!t)return;
-  if(customTables.indexOf(t)<0&&membersOf(t).length===0)customTables.push(t);
+  if(customTables.indexOf(t)<0)customTables.push(t);
   renderMap();
 }
 

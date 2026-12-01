@@ -162,6 +162,10 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
 .seat-btn{flex:1;min-width:0;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--card);backdrop-filter:blur(10px);border:1.5px solid var(--card-border);border-radius:12px;cursor:pointer;transition:.18s;font-family:inherit;color:var(--text);padding:4px 2px;gap:2px}
 .seat-btn .s-num{font-size:15px;font-weight:700;color:var(--text-2)}
 .seat-btn.has-person .s-num{font-size:11.5px;color:var(--text-2)}
+.seat-btn.att-seat{border-color:rgba(94,200,216,.6)}
+.seat-btn.att-in{background:rgba(74,222,128,.13);border-color:var(--ok)}
+.seat-btn .s-att{font-size:16px;font-weight:800;color:var(--accent-2);max-width:96%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat-btn .s-att.in{color:var(--ok)}
 .seat-btn .s-org{font-size:11px;color:var(--text);opacity:.75;max-width:96%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .seat-btn .s-orig{font-size:16px;font-weight:800;color:var(--text);max-width:96%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .seat-btn .s-orig.strike{text-decoration:line-through;opacity:.5;font-size:12px;font-weight:600}
@@ -188,6 +192,7 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
 .mc-slider::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer}
 .mc-sv{font-size:11px;color:var(--accent);min-width:20px}
 .mc-body{flex:1;overflow-y:auto;padding:30px 38px}
+.mc-st{font-size:.42em;font-weight:700;color:var(--warn);border:1px solid var(--warn);border-radius:10px;padding:1px 8px;vertical-align:middle;white-space:nowrap}
 .mc-empty{text-align:center;padding-top:20vh;color:var(--text-3);font-size:17px}
 .mc-item{border-bottom:1px solid var(--card-border);display:flex;align-items:center;gap:16px}
 .mc-item:last-child{border-bottom:none}
@@ -301,7 +306,7 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
     <div class="role-btn" onclick="switchScreen('reception')"><div class="icon">📋</div><div class="label">접수대</div><div class="desc">도착 확인 및 입장 처리</div></div>
     <div class="role-btn" onclick="switchScreen('council')"><div class="icon">🎖️</div><div class="label">주요 내빈 접수대</div><div class="desc">주요 내빈 접수 · 사진 카드</div></div>
     <div class="role-btn" onclick="switchScreen('seating')"><div class="icon">💺</div><div class="label">좌석안내</div><div class="desc">착석 배정 및 자리 이동</div></div>
-    <div class="role-btn" onclick="switchScreen('mc')"><div class="icon">🎤</div><div class="label">사회자석</div><div class="desc">착석 내빈 소개 확인</div></div>
+    <div class="role-btn" onclick="switchScreen('mc')"><div class="icon">🎤</div><div class="label">사회자석</div><div class="desc">입장·착석 내빈 소개 확인</div></div>
   </div>
 </div>
 
@@ -333,7 +338,7 @@ body::before{content:'';position:fixed;inset:0;background:var(--mesh);pointer-ev
 
 <!-- 사회자석 -->
 <div class="screen" id="mcScreen">
-  <div class="app-header"><button class="back-btn" onclick="switchScreen('role')">← 역할선택</button><div class="title-area"><h2>사회자석</h2><div class="subtitle">착석 완료 내빈 확인</div></div><div class="hdr-right"><div class="status-badge"><div class="dot" id="dot3"></div>실시간</div></div></div>
+  <div class="app-header"><button class="back-btn" onclick="switchScreen('role')">← 역할선택</button><div class="title-area"><h2>사회자석</h2><div class="subtitle">입장·착석 내빈 확인</div></div><div class="hdr-right"><div class="status-badge"><div class="dot" id="dot3"></div>실시간</div></div></div>
   <div class="stats-bar" id="statsBar3"></div>
   <div class="mc-toolbar"><div class="mc-sw"><label>글씨</label><input type="range" class="mc-slider" id="mcFontSlider" min="5" max="60" value="28" oninput="mcSliderChange()"><span class="mc-sv" id="mcFontVal">28</span></div><div class="mc-sw"><label>줄간격</label><input type="range" class="mc-slider" id="mcLineSlider" min="1" max="60" value="16" oninput="mcSliderChange()"><span class="mc-sv" id="mcLineVal">16</span></div><div class="mc-sep"></div><button class="tbtn active" id="mcModeListBtn" onclick="mcSetMode('list')">목록</button><button class="tbtn" id="mcModeSingleBtn" onclick="mcSetMode('single')">한명씩</button><div class="mc-sep"></div><button class="tbtn active" onclick="mcSetOrder('otn',this)">소속·직함·이름</button><button class="tbtn" onclick="mcSetOrder('ont',this)">소속·이름·직함</button><button class="tbtn" onclick="mcSetOrder('nto',this)">이름·직함·소속</button><button class="tbtn" onclick="mcSetOrder('bont',this)">비고·소속·이름·직함</button><button class="tbtn" onclick="mcSetOrder('n',this)">이름만</button></div>
   <div class="mc-body" id="mcBody"><div class="loading-state"><div class="spinner"></div></div></div>
@@ -404,12 +409,16 @@ async function loadData(){
   try{
     var res=await Promise.all([
       sb.from('guests').select('*').eq('event_id',EV.id).order('priority',{ascending:true}),
-      sb.from('seat_map').select('*').eq('event_id',EV.id)
+      sb.from('seat_map').select('*').eq('event_id',EV.id),
+      sb.from('attendees').select('id,name,org,table_no,checked_in').eq('event_id',EV.id)
     ]);
     if(res[0].error)throw res[0].error;
     if(res[1].error)throw res[1].error;
     guests=(res[0].data||[]).map(normGuest);
     seats=(res[1].data||[]).map(normSeat);
+    /* 참석자 좌석: 같은 테이블을 함께 쓰므로 좌석안내에 같이 표시 (읽기 전용) */
+    attSeat={};
+    if(!res[2].error)(res[2].data||[]).forEach(function(a){var k=String(a.table_no||'').trim();if(k&&k.indexOf('-')>0)attSeat[k]=a;});
     saveCache();
     setConn(true);
     renderStatsAll();renderCurrentScreen();
@@ -570,6 +579,7 @@ function selectGuest(id){selectedGuestId=selectedGuestId===id?null:id;var g=gues
 function rowSort(a,b){var na=Number(a),nb=Number(b);if(a!==''&&b!==''&&!isNaN(na)&&!isNaN(nb))return na-nb;return String(a).localeCompare(String(b),'ko',{numeric:true});}
 function rowLabel(rk){if(!rk)return'기타';return /^\d+$/.test(rk)?rk+'번 테이블':rk+'열';}
 var seatIndex=[]; /* 화면에 그린 좌석 목록 — 버튼은 순번만 넘김 */
+var attSeat={};   /* 좌석번호 → 그 자리에 배정된 참석자 */
 function renderSeatGrid(){
   var c=document.getElementById('seatGrid');
   if(!seats.length){c.innerHTML='<div class="empty-guide"><div class="eg-icon">📌</div><div class="eg-title">좌석이 없습니다</div><div class="eg-desc">[관리] 화면에서 좌석을 생성해주세요.<br>(예: 테이블 2~5, 각 10석)</div></div>';return;}
@@ -595,6 +605,11 @@ function renderSeatGrid(){
         else{who=assigned;nm='<span class="s-orig">'+esc(assigned.이름)+'</span>';}
       }
       if(who&&(who.소속||who.직함))nm+='<span class="s-org">'+esc([who.소속,who.직함].filter(Boolean).join(' '))+'</span>';
+      var att=attSeat[s.좌석번호];
+      if(!nm&&att){ /* 내빈이 없는 좌석에 참석자가 배정돼 있으면 함께 보여줌 */
+        nm='<span class="s-att '+(att.checked_in?'in':'')+'">'+esc(att.name)+'</span><span class="s-org">참석자'+(att.org?' · '+esc(att.org):'')+'</span>';
+        cls+=' att-seat'+(att.checked_in?' att-in':'');
+      }
       if(nm)cls+=' has-person';
       var idx=seatIndex.push(s)-1;
       html+='<button class="seat-btn '+cls+'" data-state="'+esc(s.상태)+'" onclick="handleSeat('+idx+')"><span class="s-num">'+esc(s.좌석번호)+'</span>'+nm+'</button>';
@@ -607,6 +622,8 @@ function handleSeat(i){
   var s=seatIndex[i];if(!s)return;
   var sn=s.좌석번호,ss=s.상태,oid=s.내빈ID||'',onm=s.이름||'';
   if(!selectedGuestId&&ss==='착석'&&oid){showConfirm('착석 취소','<strong>'+esc(onm)+'</strong> 님 착석 취소?<br>('+esc(sn)+' → 공석)',function(){doCancelSeat(sn);});return;}
+  var att=attSeat[sn];
+  if(att&&ss!=='착석'){showToast(sn+' 좌석은 참석자 '+att.name+' 님 자리입니다'+(att.checked_in?' (체크인 완료)':''),true);return;}
   if(!selectedGuestId){showToast('먼저 좌측에서 내빈을 선택하세요',true);return;}
   if(ss==='착석'&&oid&&oid!==selectedGuestId){showToast('이미 다른 내빈이 착석',true);return;}
   var g=guests.find(function(x){return x.내빈ID===selectedGuestId;});if(!g)return;
@@ -638,10 +655,12 @@ async function mcToggleCheck(id){
   if(r.error){showToast('오류: '+r.error.message,true);return;}
   announce();loadData();
 }
-function mcGo(d){var s=guests.filter(function(g){return g.상태==='착석';}).sort(function(a,b){return a.우선순위-b.우선순위;});mcSingleIndex=Math.max(0,Math.min(s.length-1,mcSingleIndex+d));renderMC(true);}
-function renderMC(force){var seated=guests.filter(function(g){return g.상태==='착석';}).sort(function(a,b){return a.우선순위-b.우선순위;});var body=document.getElementById('mcBody');var hash=JSON.stringify(seated.map(function(g){return g.내빈ID+g.소개완료;}))+mcMode+mcFontPx+mcLinePx+mcSingleIndex+mcOrder;if(!force&&hash===prevMcHash){updateMcFoot(seated);return;}prevMcHash=hash;if(!seated.length){body.innerHTML='<div class="mc-empty">착석 완료된 내빈이 없습니다</div>';updateMcFoot(seated);return;}var pad='padding-top:'+mcLinePx/2+'px;padding-bottom:'+mcLinePx/2+'px;';if(mcMode==='single'){if(mcSingleIndex>=seated.length)mcSingleIndex=seated.length-1;var g=seated[mcSingleIndex];body.innerHTML='<div class="mc-single-view"><div class="mc-single-line" style="font-size:'+Math.min(mcFontPx*1.5,72)+'px;line-height:1.4">'+mcFmt(g)+'</div><div class="mc-nav"><button class="mc-nav-btn" onclick="mcGo(-1)" '+(mcSingleIndex<=0?'disabled':'')+'>◀ 이전</button><span class="mc-nav-counter">'+(mcSingleIndex+1)+'/'+seated.length+'</span><button class="mc-nav-btn" onclick="mcGo(1)" '+(mcSingleIndex>=seated.length-1?'disabled':'')+'>다음 ▶</button></div></div>';}else{body.innerHTML=seated.map(function(g){var chk=g.소개완료==='✓';return'<div class="mc-item '+(chk?'checked':'')+'" style="'+pad+'"><button class="mc-check-btn '+(chk?'done':'')+'" onclick="mcToggleCheck(\''+g.내빈ID+'\')">✓</button><div class="mc-line" style="font-size:'+mcFontPx+'px;line-height:1.4">'+mcFmt(g)+'</div></div>';}).join('');}updateMcFoot(seated);}
-function updateMcFoot(s){document.getElementById('mcCount').textContent='착석 '+s.length+'명 / 등록 '+guests.length+'명';var n=new Date();document.getElementById('mcTime').textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+':'+String(n.getSeconds()).padStart(2,'0');}
-setInterval(function(){if(currentScreen==='mc')updateMcFoot(guests.filter(function(g){return g.상태==='착석';}));},1000);
+function mcGo(d){var s=mcGuests();mcSingleIndex=Math.max(0,Math.min(s.length-1,mcSingleIndex+d));renderMC(true);}
+/* 사회자석에 보일 내빈: 입장 또는 착석 (접수대에서 입장만 눌러도 바로 보임) */
+function mcGuests(){return guests.filter(function(g){return g.상태==='입장'||g.상태==='착석';}).sort(function(a,b){return a.우선순위-b.우선순위;});}
+function renderMC(force){var seated=mcGuests();var body=document.getElementById('mcBody');var hash=JSON.stringify(seated.map(function(g){return g.내빈ID+g.소개완료+g.상태+g.이름+g.소속+g.직함;}))+mcMode+mcFontPx+mcLinePx+mcSingleIndex+mcOrder;if(!force&&hash===prevMcHash){updateMcFoot(seated);return;}prevMcHash=hash;if(!seated.length){body.innerHTML='<div class="mc-empty">입장한 내빈이 아직 없습니다<br><span style="font-size:13px">접수대에서 입장 처리하면 여기에 바로 나타납니다</span></div>';updateMcFoot(seated);return;}var pad='padding-top:'+mcLinePx/2+'px;padding-bottom:'+mcLinePx/2+'px;';if(mcMode==='single'){if(mcSingleIndex>=seated.length)mcSingleIndex=seated.length-1;var g=seated[mcSingleIndex];body.innerHTML='<div class="mc-single-view"><div class="mc-single-line" style="font-size:'+Math.min(mcFontPx*1.5,72)+'px;line-height:1.4">'+mcFmt(g)+'</div><div class="mc-nav"><button class="mc-nav-btn" onclick="mcGo(-1)" '+(mcSingleIndex<=0?'disabled':'')+'>◀ 이전</button><span class="mc-nav-counter">'+(mcSingleIndex+1)+'/'+seated.length+'</span><button class="mc-nav-btn" onclick="mcGo(1)" '+(mcSingleIndex>=seated.length-1?'disabled':'')+'>다음 ▶</button></div></div>';}else{body.innerHTML=seated.map(function(g){var chk=g.소개완료==='✓';return'<div class="mc-item '+(chk?'checked':'')+'" style="'+pad+'"><button class="mc-check-btn '+(chk?'done':'')+'" onclick="mcToggleCheck(\''+g.내빈ID+'\')">✓</button><div class="mc-line" style="font-size:'+mcFontPx+'px;line-height:1.4">'+mcFmt(g)+(g.상태==='입장'?' <span class="mc-st">입장 · 착석 전</span>':'')+'</div></div>';}).join('');}updateMcFoot(seated);}
+function updateMcFoot(s){document.getElementById('mcCount').textContent='입장 '+s.length+'명 (착석 '+s.filter(function(g){return g.상태==='착석';}).length+') / 등록 '+guests.length+'명';var n=new Date();document.getElementById('mcTime').textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+':'+String(n.getSeconds()).padStart(2,'0');}
+setInterval(function(){if(currentScreen==='mc')updateMcFoot(mcGuests());},1000);
 
 /* ═══ 주요 내빈: 사진·정보 등록/수정 ═══ */
 var veEditId=null, vePhotoBlob=null;

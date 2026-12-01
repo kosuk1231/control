@@ -399,7 +399,14 @@ function renderModal(t){
     :'[이동]을 누른 뒤 새 좌석을 누르면 옮겨집니다 (창을 닫고 다른 테이블을 열어도 됩니다)';
 }
 function seatClick(i){var seat=seatIdx[i-1];if(!seat||!sel)return;place(sel.kind,sel.id,seat,false);}
-function placeAuto(){if(sel&&openTableNo!==null)place(sel.kind,sel.id,String(openTableNo),false);}
+function placeAuto(){
+  if(!sel||openTableNo===null)return;
+  /* 정원 안쪽의 빈 좌석 중 가장 앞 번호에 배정 — 정원이 차면 더 넣지 않음 */
+  var t=openTableNo,taken={};
+  membersOf(t).forEach(function(p){var n=seatPart(seatOf(p));if(n)taken[n]=1;});
+  for(var i=1;i<=capacity;i++){if(!taken[i]){place(sel.kind,sel.id,t+'-'+i,false);return;}}
+  showToast(t+'번 테이블은 정원('+capacity+'명)이 찼습니다',true);
+}
 
 /* 배정 · 이동 · 맞바꾸기 · 해제 — 서버 함수(place_seat)가 한 번에 처리 */
 async function place(k,id,seat,swap){
